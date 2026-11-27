@@ -1,0 +1,23 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+.vercel
+
+# Local agent skills and visual-review artifacts
+.agents/
+.taste-skill/
+shots/
+NEXT_TASK.md
+skills-lock.json
+
+
+dados-importacao/
+senhas_geradas*
+*.csv
+*.xlsx
