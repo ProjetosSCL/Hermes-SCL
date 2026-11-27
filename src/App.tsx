@@ -42,6 +42,7 @@ const HermesPerformanceModule = lazy(() =>
 );
 const LeaderDashboard = lazy(() => import('./components/LeaderDashboard').then((module) => ({ default: module.LeaderDashboard })));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard').then((module) => ({ default: module.AdminDashboard })));
+const InventoryManagementModule = lazy(() => import('./components/InventoryManagementModule').then((module) => ({ default: module.InventoryManagementModule })));
 
 export default function App() {
   // Authentication & User State — agora baseado na sessão real do Supabase Auth,
@@ -53,7 +54,7 @@ export default function App() {
   const [isDataLoading, setIsDataLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [viewMode, setViewMode] = useState<'AGENTE' | 'LIDER' | 'ADMIN' | 'PERFORMANCE'>('AGENTE');
+  const [viewMode, setViewMode] = useState<'AGENTE' | 'LIDER' | 'ADMIN' | 'INVENTARIO' | 'PERFORMANCE'>('AGENTE');
 
   const [franchises, setFranchises] = useState<Franchise[]>([]);
   const [agentsList, setAgentsList] = useState<UserAgent[]>([]);
@@ -493,6 +494,24 @@ export default function App() {
                 onOpenJsonInspector={() => setIsJsonInspectorOpen(true)}
                 activeUtility={adminUtility}
                 onActiveUtilityChange={setAdminUtility}
+              />
+            </Suspense>
+          </motion.div>
+        ) : viewMode === 'INVENTARIO' ? (
+          <motion.div
+            key="inventory"
+            initial={{ opacity: 0, y: 22, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -10, filter: 'blur(5px)' }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Suspense fallback={<PageSkeleton label="Carregando estoque e patrimônio" />}>
+              <InventoryManagementModule
+                currentUser={currentUser}
+                franchises={franchises}
+                agents={agentsList}
+                machines={machines}
+                onOpenMachineList={() => setIsMachineListOpen(true)}
               />
             </Suspense>
           </motion.div>

@@ -73,12 +73,12 @@ interface AdminDashboardProps {
 }
 
 const INVENTORY_CATEGORY_LABELS: Record<InventoryCategory, string> = {
-  EQUIPAMENTOS: 'Máquinas e equipamentos',
+  EQUIPAMENTOS: 'Acessórios e equipamentos',
   MANUTENCAO_VEICULOS: 'Manutenção de veículos',
   PATRIMONIO: 'Patrimônio',
 };
 const INVENTORY_ITEMS_BY_CATEGORY: Record<InventoryCategory, string[]> = {
-  EQUIPAMENTOS: ['POS', 'Carregador', 'Fonte', 'Cabo USB', 'Bateria', 'Outro item'],
+  EQUIPAMENTOS: ['Carregador', 'Fonte', 'Cabo USB', 'Bateria', 'Outro item'],
   MANUTENCAO_VEICULOS: ['Pneu', 'Óleo', 'Kit de transmissão', 'Bateria automotiva', 'Filtro', 'Outro item'],
   PATRIMONIO: ['Mesa', 'Cadeira', 'Celular', 'Camisa polo', 'Jaqueta', 'Calça', 'Botas', 'Capacete', 'Colete refletivo', 'Luvas', 'Óculos de proteção', 'Protetor auricular', 'Capa de chuva', 'Outro item'],
 };
@@ -1641,7 +1641,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             }} className="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-[1.2fr_.8fr_.6fr_auto] sm:items-end">
               <label className="text-xs font-semibold text-slate-600">Grupo do estoque
                 <select value={stockUniformCategory} onChange={(event) => { const category = event.target.value as InventoryCategory; setStockUniformCategory(category); setStockUniformItem(INVENTORY_ITEMS_BY_CATEGORY[category][0]); }} className="mt-1 block h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800">
-                  <option value="EQUIPAMENTOS">Máquinas e equipamentos</option><option value="MANUTENCAO_VEICULOS">Manutenção de veículos</option><option value="PATRIMONIO">Patrimônio</option>
+                  <option value="EQUIPAMENTOS">Acessórios e equipamentos</option><option value="MANUTENCAO_VEICULOS">Manutenção de veículos</option><option value="PATRIMONIO">Patrimônio</option>
                 </select>
               </label>
               <label className="text-xs font-semibold text-slate-600">Item

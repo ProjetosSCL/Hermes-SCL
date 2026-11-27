@@ -204,6 +204,7 @@ export async function deleteFranchise(id: string): Promise<void> {
 function rowToMachine(row: any): Machine {
   return {
     id: row.id,
+    franchiseId: row.franchise_id ?? undefined,
     serialNumber: row.serial_number,
     model: row.model,
     status: row.status,
@@ -996,10 +997,62 @@ export interface UniformInventoryRow {
   id: string;
   franchiseId: string;
   category: InventoryCategory;
+  location: 'ARMARIO' | 'OFICINA';
   item: string;
   size: string;
+  unit: string;
   quantityAvailable: number;
+  minimumQuantity: number;
   updatedAt: string;
+}
+
+export interface FranchiseInventoryMovement {
+  id: string;
+  inventoryId: string;
+  franchiseId: string;
+  location: 'ARMARIO' | 'OFICINA';
+  category: InventoryCategory;
+  item: string;
+  size: string;
+  unit: string;
+  movementType: 'ENTRADA' | 'SAIDA' | 'AJUSTE';
+  quantityDelta: number;
+  balanceBefore: number;
+  balanceAfter: number;
+  note: string;
+  actorId?: string;
+  createdAt: string;
+}
+
+export type FranchiseAssetStatus = 'EM_ESTOQUE' | 'EM_USO' | 'MANUTENCAO' | 'BAIXADO';
+
+export interface FranchiseAsset {
+  id: string;
+  franchiseId: string;
+  category: string;
+  name: string;
+  assetTag: string;
+  serialNumber: string;
+  status: FranchiseAssetStatus;
+  assignedTo: string | null;
+  location: string;
+  acquiredAt: string;
+  notes: string;
+  updatedAt: string;
+}
+
+export interface FranchiseAssetMovement {
+  id: string;
+  assetId: string;
+  franchiseId: string;
+  actorId?: string;
+  action: 'CADASTRO' | 'ATUALIZACAO';
+  previousStatus?: FranchiseAssetStatus;
+  newStatus: FranchiseAssetStatus;
+  previousAssignee?: string | null;
+  newAssignee?: string | null;
+  note: string;
+  createdAt: string;
 }
 
 export interface UniformRequestRow {
@@ -1034,11 +1087,149 @@ export async function fetchUniformInventory(): Promise<UniformInventoryRow[]> {
     id: row.id,
     franchiseId: row.franchise_id,
     category: row.category,
+    location: row.storage_location ?? (row.category === 'MANUTENCAO_VEICULOS' ? 'OFICINA' : 'ARMARIO'),
     item: row.item,
     size: row.size ?? '',
+    unit: row.unit ?? 'un',
     quantityAvailable: Number(row.quantity_available) || 0,
+    minimumQuantity: Number(row.minimum_quantity) || 0,
     updatedAt: row.updated_at,
   }));
+}
+
+export async function fetchFranchiseInventoryMovements(): Promise<FranchiseInventoryMovement[]> {
+  const { data, error } = await supabase.from('franchise_inventory_movements').select('*').order('created_at', { ascending: false }).limit(500);
+  if (error) throw error;
+  return (data ?? []).map((row: any) => ({
+    id: row.id,
+    inventoryId: row.inventory_id,
+    franchiseId: row.franchise_id,
+    location: row.storage_location,
+    category: row.category,
+    item: row.item,
+    size: row.size ?? '',
+    unit: row.unit ?? 'un',
+    movementType: row.movement_type,
+    quantityDelta: Number(row.quantity_delta) || 0,
+    balanceBefore: Number(row.balance_before) || 0,
+    balanceAfter: Number(row.balance_after) || 0,
+    note: row.note ?? '',
+    actorId: row.actor_id ?? undefined,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function recordFranchiseInventoryMovement(input: {
+  franchiseId: string;
+  location: 'ARMARIO' | 'OFICINA';
+  category: InventoryCategory;
+  item: string;
+  size: string;
+  unit: string;
+  minimumQuantity: number | null;
+  movementType: 'ENTRADA' | 'SAIDA' | 'AJUSTE';
+  quantity: number;
+  note: string;
+}): Promise<number> {
+  const { data, error } = await supabase.rpc('record_franchise_inventory_movement', {
+    p_franchise_id: input.franchiseId,
+    p_location: input.location,
+    p_category: input.category,
+    p_item: input.item.trim(),
+    p_size: input.size.trim(),
+    p_unit: input.unit.trim(),
+    p_minimum_quantity: input.minimumQuantity,
+    p_movement_type: input.movementType,
+    p_quantity: input.quantity,
+    p_note: input.note.trim(),
+  });
+  if (error) throw error;
+  return Number(data) || 0;
+}
+
+function rowToFranchiseAsset(row: any): FranchiseAsset {
+  return {
+    id: row.id,
+    franchiseId: row.franchise_id,
+    category: row.category,
+    name: row.name,
+    assetTag: row.asset_tag ?? '',
+    serialNumber: row.serial_number ?? '',
+    status: row.status,
+    assignedTo: row.assigned_to ?? null,
+    location: row.location ?? '',
+    acquiredAt: row.acquired_at ?? '',
+    notes: row.notes ?? '',
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function fetchFranchiseAssets(): Promise<FranchiseAsset[]> {
+  const { data, error } = await supabase.from('franchise_assets').select('*').order('name');
+  if (error) throw error;
+  return (data ?? []).map(rowToFranchiseAsset);
+}
+
+export async function fetchFranchiseAssetMovements(): Promise<FranchiseAssetMovement[]> {
+  const { data, error } = await supabase.from('franchise_asset_movements').select('*').order('created_at', { ascending: false }).limit(500);
+  if (error) throw error;
+  return (data ?? []).map((row: any) => ({
+    id: row.id,
+    assetId: row.asset_id,
+    franchiseId: row.franchise_id,
+    actorId: row.actor_id ?? undefined,
+    action: row.action,
+    previousStatus: row.previous_status ?? undefined,
+    newStatus: row.new_status,
+    previousAssignee: row.previous_assignee ?? null,
+    newAssignee: row.new_assignee ?? null,
+    note: row.note ?? '',
+    createdAt: row.created_at,
+  }));
+}
+
+export async function createFranchiseAsset(input: Omit<FranchiseAsset, 'id' | 'updatedAt'>): Promise<FranchiseAsset> {
+  const { data, error } = await supabase.from('franchise_assets').insert({
+    franchise_id: input.franchiseId,
+    category: input.category,
+    name: input.name.trim(),
+    asset_tag: input.assetTag.trim() || null,
+    serial_number: input.serialNumber.trim() || null,
+    status: input.status,
+    assigned_to: input.assignedTo,
+    location: input.location.trim(),
+    acquired_at: input.acquiredAt || null,
+    notes: input.notes.trim(),
+  }).select('*').single();
+  if (error) throw error;
+  return rowToFranchiseAsset(data);
+}
+
+export async function updateFranchiseAsset(id: string, input: Omit<FranchiseAsset, 'id' | 'updatedAt'>): Promise<FranchiseAsset> {
+  const { data, error } = await supabase.from('franchise_assets').update({
+    franchise_id: input.franchiseId,
+    category: input.category,
+    name: input.name.trim(),
+    asset_tag: input.assetTag.trim() || null,
+    serial_number: input.serialNumber.trim() || null,
+    status: input.status,
+    assigned_to: input.assignedTo,
+    location: input.location.trim(),
+    acquired_at: input.acquiredAt || null,
+    notes: input.notes.trim(),
+  }).eq('id', id).select('*').single();
+  if (error) throw error;
+  return rowToFranchiseAsset(data);
+}
+
+export function subscribeFranchiseInventoryChanges(onChange: () => void): () => void {
+  const channel = supabase.channel('franchise-inventory-module-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'uniform_inventory' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'franchise_inventory_movements' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'franchise_assets' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'franchise_asset_movements' }, onChange)
+    .subscribe();
+  return () => { void supabase.removeChannel(channel); };
 }
 
 export async function addUniformStock(input: { franchiseId: string; category: InventoryCategory; item: string; size: string; quantity: number }): Promise<void> {

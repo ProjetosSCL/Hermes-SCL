@@ -8,6 +8,7 @@ export type MachineModel = string;
 
 export interface Machine {
   id: string;
+  franchiseId?: string;
   serialNumber: string; // NS (Número de Série)
   model: MachineModel;
   status: MachineStatus;

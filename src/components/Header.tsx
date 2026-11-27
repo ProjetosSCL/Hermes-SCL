@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { UserAgent } from '../types';
 import {
-  ShieldCheck, Code2, LayoutDashboard, Smartphone, Building2, Crown, LogOut, BarChart3, Menu, X, Check, Bell, Inbox, Settings, ChevronLeft, Sun, Moon,
+  ShieldCheck, Code2, LayoutDashboard, Smartphone, Building2, Crown, LogOut, BarChart3, Menu, X, Check, Bell, Inbox, Settings, ChevronLeft, Sun, Moon, Package,
 } from 'lucide-react';
 import { DeliveryLogo } from './DeliveryLogo';
 import { definirTema, temaAtual, type Tema } from '../design-system/themeControls';
 
-type ViewMode = 'AGENTE' | 'LIDER' | 'ADMIN' | 'PERFORMANCE';
+type ViewMode = 'AGENTE' | 'LIDER' | 'ADMIN' | 'INVENTARIO' | 'PERFORMANCE';
 
 interface HeaderProps {
   currentUser: UserAgent;
@@ -25,6 +25,7 @@ const VIEWS: { mode: ViewMode; short: string; label: string; title: string; Icon
   { mode: 'AGENTE', short: 'Agente', label: 'Agente em campo', title: 'Modo Agente em Campo', Icon: Smartphone },
   { mode: 'LIDER', short: 'Líder', label: 'Líder de franquia', title: 'Modo Líder de Franquia', Icon: LayoutDashboard },
   { mode: 'ADMIN', short: 'Admin', label: 'Administrador', title: 'Acesso de Administrador', Icon: Crown },
+  { mode: 'INVENTARIO', short: 'Estoque', label: 'Estoque e patrimônio', title: 'Estoque e patrimônio', Icon: Package },
   { mode: 'PERFORMANCE', short: 'Performance Operacional', label: 'Performance operacional', title: 'HERMES Performance Operacional', Icon: BarChart3, highlight: true },
 ];
 
@@ -43,6 +44,8 @@ export const Header: React.FC<HeaderProps> = ({
   notificationCount = 0,
   onLogout,
 }) => {
+  const canAccessInventory = currentUser.role === 'ADMIN' || currentUser.role === 'LIDER_FRANQUIA';
+  const availableViews = VIEWS.filter(({ mode }) => mode !== 'INVENTARIO' || canAccessInventory);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profilePage, setProfilePage] = useState<'menu' | 'settings'>('menu');
@@ -211,7 +214,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* ===== Telas largas (xl+): barra completa ===== */}
         <div className="hidden items-center gap-3 xl:flex">
           <div data-st="header-views" className="flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs">
-            {VIEWS.map(({ mode, short, title, Icon, highlight }) => (
+            {availableViews.map(({ mode, short, title, Icon, highlight }) => (
               <motion.button
                 key={mode}
                 onClick={() => onToggleViewMode(mode)}
@@ -240,7 +243,7 @@ export const Header: React.FC<HeaderProps> = ({
             ))}
           </div>
 
-          {(viewMode === 'ADMIN' || viewMode === 'LIDER' || viewMode === 'AGENTE') && <>
+          {(viewMode === 'ADMIN' || viewMode === 'LIDER' || viewMode === 'AGENTE' || viewMode === 'INVENTARIO') && <>
             <button onClick={onOpenReminders} data-st="header-iconbtn" title="Lembretes" aria-label="Abrir lembretes" className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-700 transition-all hover:-translate-y-0.5 hover:bg-white hover:text-emerald-800"><Inbox className="h-4 w-4" /></button>
             <button onClick={onOpenNotifications} data-st="header-iconbtn" title="Notificações" aria-label={`Abrir notificações${notificationCount ? ` (${notificationCount} pendentes)` : ''}`} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-700 transition-all hover:-translate-y-0.5 hover:bg-white hover:text-emerald-800"><Bell className="h-4 w-4" />{notificationCount > 0 && <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-rose-500" />}</button>
           </>}
@@ -311,7 +314,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               <p className="px-3 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">Visão</p>
-              {VIEWS.map(({ mode, label, Icon }) => (
+              {availableViews.map(({ mode, label, Icon }) => (
                 <button
                   key={mode}
                   onClick={act(() => onToggleViewMode(mode))}
