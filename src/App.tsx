@@ -491,6 +491,7 @@ export default function App() {
                 onAddAgent={handleAddAgent}
                 onAddMachinesBulk={handleAddMachinesBulk}
                 onOpenMachineList={() => setIsMachineListOpen(true)}
+                onOpenInventoryModule={() => setViewMode('INVENTARIO')}
                 onOpenJsonInspector={() => setIsJsonInspectorOpen(true)}
                 activeUtility={adminUtility}
                 onActiveUtilityChange={setAdminUtility}
