@@ -50,6 +50,14 @@ const categoryName: Record<InventoryCategory, string> = {
   PATRIMONIO: 'Uso geral e fardamento',
 };
 
+const getStockItemImage = (item: string) => {
+  const normalizedItem = item.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+  if (normalizedItem.includes('camis') || normalizedItem.includes('polo')) {
+    return { src: '/images/inventory/camisa-polo-stone.jpg', alt: 'Camisa polo verde Stone' };
+  }
+  return null;
+};
+
 const assetStatusName: Record<FranchiseAssetStatus, string> = {
   EM_ESTOQUE: 'Em estoque',
   EM_USO: 'Em uso',
@@ -301,19 +309,38 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
             <div><h2 className="text-lg font-extrabold text-slate-900">{section === 'ARMARIO' ? 'Armário da franquia' : 'Oficina da franquia'}</h2><p className="mt-1 text-sm text-slate-500">{isGroupView ? 'Saldos somados do grupo, com a posição de cada franquia disponível em cada item.' : `Saldo e movimentações do ${section === 'ARMARIO' ? 'Armário' : 'estoque da Oficina'} de ${groupLabel}.`}</p></div>
             <button type="button" onClick={() => setShowStockForm(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Registrar movimentação</button>
           </div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-5 py-3 font-bold">Item</th><th className="px-5 py-3 font-bold">Categoria</th><th className="px-5 py-3 font-bold">Saldo</th><th className="px-5 py-3 font-bold">Mínimo</th><th className="px-5 py-3 font-bold">Unidades abaixo</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? <LoadingRow columns={5} /> : aggregatedStock.map((row) => <tr key={row.key} className="hover:bg-slate-50/70">
-                <td className="px-5 py-3.5"><p className="font-bold text-slate-900">{row.item}</p>{row.size && <p className="mt-0.5 text-xs text-slate-500">Tamanho: {row.size}</p>}{isGroupView && row.franchises.length > 0 && <p className="mt-1 max-w-[30rem] text-xs leading-5 text-slate-500">{row.franchises.map((entry) => `${entry.name}: ${entry.quantity} ${row.unit}`).join(' · ')}</p>}</td>
-                <td className="px-5 py-3.5 text-slate-600">{categoryName[row.category]}</td>
-                <td className="px-5 py-3.5 font-extrabold tabular-nums text-slate-900">{row.quantity} <span className="font-medium text-slate-500">{row.unit}</span></td>
-                <td className="px-5 py-3.5 tabular-nums text-slate-600">{row.minimum} {row.unit}</td>
-                <td className="px-5 py-3.5">{row.atRisk ? <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800">{row.atRisk}</span> : <span className="text-slate-400">—</span>}</td>
-              </tr>)}
-              {!loading && aggregatedStock.length === 0 && <EmptyRow columns={5} message="Ainda não há itens registrados nesta área." />}
-            </tbody>
-          </table></div>
+          {loading ? <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5" aria-label="Carregando itens do estoque">{Array.from({ length: 4 }, (_, index) => <div key={index} className="overflow-hidden rounded-2xl border border-slate-200"><div className="aspect-[4/3] animate-pulse bg-slate-100" /><div className="space-y-3 p-4"><div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" /><div className="h-5 w-2/3 animate-pulse rounded bg-slate-100" /><div className="h-10 animate-pulse rounded bg-slate-50" /></div></div>)}</div> : aggregatedStock.length ? (
+            <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5">
+              {aggregatedStock.map((row) => {
+                const image = getStockItemImage(row.item);
+                return <article key={row.key} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+                  <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#f4f6f2]">
+                    {image ? <img src={image.src} alt={image.alt} loading="lazy" decoding="async" className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.025]" /> : (
+                      <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-white to-emerald-50">
+                        <span className="grid h-20 w-20 place-items-center rounded-3xl border border-emerald-900/10 bg-white text-emerald-900 shadow-sm"><Package className="h-9 w-9" /></span>
+                      </div>
+                    )}
+                    <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow-sm ${row.atRisk ? 'bg-amber-100 text-amber-900' : 'bg-white/95 text-emerald-900'}`}>{row.atRisk ? 'Abaixo do mínimo' : 'Em estoque'}</span>
+                  </div>
+                  <div className="space-y-4 p-4">
+                    <div className="min-h-[3.4rem]">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-800">{categoryName[row.category]}</p>
+                      <h3 className="mt-1 text-base font-extrabold leading-tight text-slate-900">{row.item}</h3>
+                      {row.size && <p className="mt-1 text-xs font-medium text-slate-500">Tamanho · {row.size}</p>}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
+                      <div><p className="text-[11px] font-semibold text-slate-500">Saldo</p><p className="mt-0.5 text-xl font-black tabular-nums text-slate-900">{row.quantity}<span className="ml-1 text-xs font-semibold text-slate-500">{row.unit}</span></p></div>
+                      <div className="text-right"><p className="text-[11px] font-semibold text-slate-500">Mínimo</p><p className="mt-0.5 text-xl font-bold tabular-nums text-slate-700">{row.minimum}<span className="ml-1 text-xs font-semibold text-slate-500">{row.unit}</span></p></div>
+                    </div>
+                    {isGroupView && row.franchises.length > 0 && <div className="space-y-1.5 border-t border-slate-100 pt-3">
+                      {row.franchises.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-slate-600">{entry.name}</span><span className="shrink-0 font-bold tabular-nums text-slate-800">{entry.quantity} {row.unit}</span></div>)}
+                    </div>}
+                    {isGroupView && row.atRisk > 0 && <p className="text-xs font-semibold text-amber-800">{row.atRisk} franquia(s) abaixo do mínimo</p>}
+                  </div>
+                </article>;
+              })}
+            </div>
+          ) : <div className="px-5 py-14 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-800"><Package className="h-7 w-7" /></span><p className="mt-4 text-sm font-bold text-slate-800">Ainda não há itens registrados nesta área.</p><p className="mt-1 text-sm text-slate-500">Registre a primeira movimentação para montar o catálogo da franquia.</p></div>}
         </section>
         <MovementHistory movements={scopedStockMovements} franchises={franchises} agents={agents} loading={loading} />
       </>}
