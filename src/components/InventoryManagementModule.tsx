@@ -53,7 +53,7 @@ const categoryName: Record<InventoryCategory, string> = {
 const getStockItemImage = (item: string) => {
   const normalizedItem = item.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
   if (normalizedItem.includes('camis') || normalizedItem.includes('polo')) {
-    return { src: '/images/inventory/camisa-polo-stone.jpg', alt: 'Camisa polo verde Stone' };
+    return { src: '/images/inventory/camisa-polo-stone-transparent.png', alt: 'Camisa polo verde Stone' };
   }
   return null;
 };
