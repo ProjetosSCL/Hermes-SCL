@@ -18,6 +18,7 @@ import { LoginScreen } from './components/LoginScreen';
 import { LoadingScreen } from './components/LoadingScreen';
 import { CustodyList } from './components/CustodyList';
 import { PageSkeleton } from './components/Skeleton';
+import { HelpCenterPage } from './components/HelpCenterPage';
 
 import {
   Machine,
@@ -55,6 +56,7 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [viewMode, setViewMode] = useState<'AGENTE' | 'LIDER' | 'ADMIN' | 'INVENTARIO' | 'PERFORMANCE'>('AGENTE');
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const [franchises, setFranchises] = useState<Franchise[]>([]);
   const [agentsList, setAgentsList] = useState<UserAgent[]>([]);
@@ -387,11 +389,12 @@ export default function App() {
       <Header
         currentUser={currentUser}
         viewMode={viewMode}
-        onToggleViewMode={(mode) => { setAdminUtility(null); setViewMode(mode); }}
+        onToggleViewMode={(mode) => { setIsHelpOpen(false); setAdminUtility(null); setViewMode(mode); }}
         onOpenJsonInspector={() => setIsJsonInspectorOpen(true)}
         onOpenMachineList={() => setIsMachineListOpen(true)}
         onOpenNotifications={() => setAdminUtility('notifications')}
         onOpenReminders={() => setAdminUtility('reminders')}
+        onOpenHelp={() => setIsHelpOpen(true)}
         notificationCount={
           franchises.filter((franchise) => franchise.status === 'INATIVA').length +
           machines.filter((machine) => machine.status === 'MANUTENCAO').length +
@@ -404,7 +407,23 @@ export default function App() {
       {/* Main Container */}
       <main data-st="workspace" className="max-w-7xl mx-auto px-4 py-6 space-y-6">
         <AnimatePresence mode="wait" initial={false}>
-        {viewMode === 'AGENTE' ? (
+        {isHelpOpen ? (
+          <motion.div
+            key="help-center"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <HelpCenterPage
+              currentUser={currentUser}
+              onGoToView={(mode) => { setIsHelpOpen(false); setAdminUtility(null); setViewMode(mode); }}
+              onOpenMachineList={() => { setIsHelpOpen(false); setIsMachineListOpen(true); }}
+              onOpenNotifications={() => { setIsHelpOpen(false); setAdminUtility('notifications'); }}
+              onOpenReminders={() => { setIsHelpOpen(false); setAdminUtility('reminders'); }}
+            />
+          </motion.div>
+        ) : viewMode === 'AGENTE' ? (
           /* Visão Agente de Campo */
           <motion.div
             key="agente"

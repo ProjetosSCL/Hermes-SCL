@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { UserAgent } from '../types';
 import {
-  ShieldCheck, Code2, LayoutDashboard, Smartphone, Building2, Crown, LogOut, BarChart3, Menu, X, Check, Bell, Inbox, Settings, ChevronLeft, Sun, Moon, Package,
+  ShieldCheck, Code2, LayoutDashboard, Smartphone, Building2, Crown, LogOut, BarChart3, Menu, X, Check, Bell, Inbox, Settings, ChevronLeft, Sun, Moon, Package, CircleHelp,
 } from 'lucide-react';
 import { DeliveryLogo } from './DeliveryLogo';
 import { definirTema, temaAtual, type Tema } from '../design-system/themeControls';
@@ -17,6 +17,7 @@ interface HeaderProps {
   onOpenMachineList: () => void;
   onOpenNotifications: () => void;
   onOpenReminders: () => void;
+  onOpenHelp: () => void;
   notificationCount?: number;
   onLogout?: () => void;
 }
@@ -41,6 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenMachineList,
   onOpenNotifications,
   onOpenReminders,
+  onOpenHelp,
   notificationCount = 0,
   onLogout,
 }) => {
@@ -243,6 +245,8 @@ export const Header: React.FC<HeaderProps> = ({
             ))}
           </div>
 
+          <button onClick={onOpenHelp} data-st="header-iconbtn" title="Central de ajuda" aria-label="Abrir central de ajuda" className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-700 transition-all hover:-translate-y-0.5 hover:bg-white hover:text-emerald-800"><CircleHelp className="h-4 w-4" /></button>
+
           {(viewMode === 'ADMIN' || viewMode === 'LIDER' || viewMode === 'AGENTE' || viewMode === 'INVENTARIO') && <>
             <button onClick={onOpenReminders} data-st="header-iconbtn" title="Lembretes" aria-label="Abrir lembretes" className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-700 transition-all hover:-translate-y-0.5 hover:bg-white hover:text-emerald-800"><Inbox className="h-4 w-4" /></button>
             <button onClick={onOpenNotifications} data-st="header-iconbtn" title="Notificações" aria-label={`Abrir notificações${notificationCount ? ` (${notificationCount} pendentes)` : ''}`} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-700 transition-all hover:-translate-y-0.5 hover:bg-white hover:text-emerald-800"><Bell className="h-4 w-4" />{notificationCount > 0 && <span className="absolute right-2.5 top-2 h-2 w-2 rounded-full bg-rose-500" />}</button>
@@ -326,6 +330,8 @@ export const Header: React.FC<HeaderProps> = ({
                   {viewMode === mode && <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />}
                 </button>
               ))}
+
+              <button onClick={act(onOpenHelp)} className={menuItem}><CircleHelp className="h-4 w-4 flex-shrink-0 text-emerald-700" /> Central de ajuda</button>
 
               <div className="my-2 h-px bg-slate-200" />
 
