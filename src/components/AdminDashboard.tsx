@@ -673,7 +673,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <Tooltip content="Franquias"><button type="button" aria-label="Mostrar franquias" onClick={() => { setSelectedFranchise(null); setSelectedAgent(null); setActiveTab('FRANQUIAS'); }} data-active={activeTab === 'FRANQUIAS' && !selectedFranchise} className="hm-dock-button"><Building2 className="h-5 w-5" /></button></Tooltip>
           <Tooltip content="Agentes"><button type="button" aria-label="Mostrar agentes" onClick={() => { setSelectedFranchise(null); setSelectedAgent(null); setActiveTab('AGENTES'); }} data-active={activeTab === 'AGENTES'} className="hm-dock-button"><Users className="h-5 w-5" /></button></Tooltip>
           <Tooltip content="Estoque"><button type="button" aria-label="Abrir módulo de estoque" onClick={() => { setSelectedFranchise(null); setSelectedAgent(null); onOpenInventoryModule(); }} className="hm-dock-button"><Package className="h-5 w-5" /></button></Tooltip>
-          <Tooltip content="Veículos"><button type="button" aria-label="Mostrar veículos" onClick={() => { setSelectedFranchise(null); setSelectedAgent(null); setActiveTab('VEICULOS'); }} data-active={activeTab === 'VEICULOS'} className="hm-dock-button"><Truck className="h-5 w-5" /></button></Tooltip>
+          <Tooltip content="Veículos"><a href="https://fleet-scl.vercel.app/veiculos" aria-label="Abrir veículos no Fleet SCL" className="hm-dock-button"><Truck className="h-5 w-5" /></a></Tooltip>
         </div>
         <div className="mt-1 flex flex-col items-center gap-1 border-t border-slate-400/25 pt-2">
           <div className="my-1 h-px w-8 bg-slate-400/25" />
