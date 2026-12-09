@@ -26,6 +26,14 @@ interface HelpCenterPageProps {
 
 const quickLinkClass = 'group flex min-h-28 items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600';
 
+const sclSystems = [
+  { name: 'InStock SCL', description: 'Acesse o sistema de estoque InStock.', href: 'https://instock-scl.vercel.app/', Icon: Package, color: 'bg-lime-100 text-emerald-900' },
+  { name: 'Audit SCL', description: 'Abra o sistema de auditorias SCL.', href: 'https://audit-scl.vercel.app/', Icon: ClipboardList, color: 'bg-sky-100 text-sky-900' },
+  { name: 'Resultados', description: 'Consulte o sistema de resultados operacionais.', href: 'https://resultados-phi-nine.vercel.app/', Icon: BarChart3, color: 'bg-violet-100 text-violet-900' },
+  { name: 'Flow SCL', description: 'Acesse o sistema de fluxos SCL.', href: 'https://flowscl.vercel.app/', Icon: ArrowRight, color: 'bg-orange-100 text-orange-900' },
+  { name: 'Inventário POS', description: 'Consulte o inventário de maquininhas POS.', href: 'https://inventario-pos.lovable.app/', Icon: ShieldCheck, color: 'bg-emerald-100 text-emerald-900' },
+];
+
 export const HelpCenterPage: React.FC<HelpCenterPageProps> = ({
   currentUser,
   onGoToView,
@@ -103,6 +111,22 @@ export const HelpCenterPage: React.FC<HelpCenterPageProps> = ({
             <span className="min-w-0 flex-1"><span className="block font-bold text-slate-900">Lembretes</span><span className="mt-1 block text-xs leading-5 text-slate-500">Veja os lembretes salvos na sua área.</span></span>
             <ArrowRight className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1" />
           </button>
+        </div>
+      </section>
+
+      <section aria-labelledby="help-scl-systems-title" className="space-y-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Ecossistema SCL</p>
+          <h2 id="help-scl-systems-title" className="mt-1 text-xl font-black text-slate-900">Outros sistemas SCL</h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {sclSystems.map(({ name, description, href, Icon, color }) => (
+            <a key={href} href={href} target="_blank" rel="noreferrer" className={quickLinkClass}>
+              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${color}`}><Icon className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1"><span className="block font-bold text-slate-900">{name}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{description}</span></span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400" />
+            </a>
+          ))}
         </div>
       </section>
 
