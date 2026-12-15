@@ -21,3 +21,4 @@ dados-importacao/
 senhas_geradas*
 *.csv
 *.xlsx
+!public/templates/modelo-catalogo-itens.xlsx

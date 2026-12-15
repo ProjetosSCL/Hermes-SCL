@@ -67,6 +67,33 @@ export default function App() {
   const [fuelLogs, setFuelLogs] = useState<FuelLog[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
 
+  const getRoleDefaultView = (role: UserAgent['role']) =>
+    role === 'ADMIN' ? 'ADMIN' : role === 'LIDER_FRANQUIA' ? 'LIDER' : 'AGENTE';
+
+  const restoreViewForUser = (profile: UserAgent) => {
+    const defaultView = getRoleDefaultView(profile.role);
+    if (profile.role !== 'ADMIN') return defaultView;
+
+    try {
+      const savedView = window.sessionStorage.getItem(`hermes:view:${profile.id}`);
+      if (savedView && ['ADMIN', 'INVENTARIO', 'PERFORMANCE'].includes(savedView)) {
+        return savedView as 'ADMIN' | 'INVENTARIO' | 'PERFORMANCE';
+      }
+    } catch {
+      // O navegador pode bloquear sessionStorage; nesse caso usamos a tela padrão.
+    }
+    return defaultView;
+  };
+
+  useEffect(() => {
+    if (!currentUser) return;
+    try {
+      window.sessionStorage.setItem(`hermes:view:${currentUser.id}`, viewMode);
+    } catch {
+      // A navegação continua normalmente quando o armazenamento não está disponível.
+    }
+  }, [currentUser, viewMode]);
+
   // Carrega o perfil + todos os dados do banco assim que há uma sessão válida.
   const loadAllData = async (userId: string) => {
     setIsDataLoading(true);
@@ -74,7 +101,7 @@ export default function App() {
     try {
       const profile = await api.fetchMyProfile(userId);
       setCurrentUser(profile);
-      setViewMode(profile.role === 'ADMIN' ? 'ADMIN' : profile.role === 'LIDER_FRANQUIA' ? 'LIDER' : 'AGENTE');
+      setViewMode(restoreViewForUser(profile));
 
       const [franchisesData, agentsData, machinesData, ticketsData, checklistsData, vehiclesData, fuelLogsData] =
         await Promise.all([
@@ -111,10 +138,13 @@ export default function App() {
       if (session) loadAllData(session.user.id);
     });
 
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       setIsAuthenticated(!!session);
       if (session) {
-        loadAllData(session.user.id);
+        // TOKEN_REFRESHED ocorre periodicamente e não deve reiniciar a tela atual.
+        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'USER_UPDATED') {
+          loadAllData(session.user.id);
+        }
       } else {
         setCurrentUser(null);
         setFranchises([]);

@@ -1,17 +1,19 @@
 import React, { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import * as XLSX from 'xlsx';
 import {
   Archive, ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, Building2, Check, CircleAlert,
-  ClipboardList, Clock3, Laptop, LoaderCircle, Package, Plus, Search, Smartphone,
-  Wrench, X,
+  ClipboardList, Clock3, Laptop, LoaderCircle, Package, Pencil, Plus, Search, Smartphone,
+  Upload, Wrench, X,
 } from 'lucide-react';
 import type { Franchise, Machine, UserAgent } from '../types';
+import { getInventoryItemImage } from '../data/inventoryItemImages';
 import {
-  createFranchiseAsset, fetchFranchiseAssets, fetchFranchiseAssetMovements,
-  fetchFranchiseInventoryMovements, fetchUniformInventory, recordFranchiseInventoryMovement,
-  subscribeFranchiseInventoryChanges, updateFranchiseAsset,
+  createFranchiseAsset, fetchFranchiseAssets, fetchFranchiseAssetMovements, fetchFranchiseInventoryCatalog,
+  fetchFranchiseInventoryMovements, fetchUniformInventory, importFranchiseInventoryCatalog, recordFranchiseInventoryMovement,
+  subscribeFranchiseInventoryChanges, updateFranchiseAsset, updateFranchiseInventoryItem,
 } from '../services/api';
 import type {
-  FranchiseAsset, FranchiseAssetMovement, FranchiseAssetStatus, FranchiseInventoryMovement,
+  FranchiseAsset, FranchiseAssetMovement, FranchiseAssetStatus, FranchiseInventoryCatalogItem, FranchiseInventoryMovement,
   InventoryCategory, UniformInventoryRow,
 } from '../services/api';
 
@@ -26,7 +28,7 @@ type InventoryRow = {
   quantity: number;
   minimum: number;
   atRisk: number;
-  franchises: Array<{ id: string; name: string; quantity: number; minimum: number }>;
+  franchises: Array<{ id: string; inventoryId: string; name: string; quantity: number; minimum: number }>;
 };
 
 interface InventoryManagementModuleProps {
@@ -51,8 +53,11 @@ const categoryName: Record<InventoryCategory, string> = {
 };
 
 const getStockItemImage = (item: string) => {
-  const normalizedItem = item.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
-  if (normalizedItem.includes('camis') || normalizedItem.includes('polo')) {
+  const catalogImage = getInventoryItemImage(item);
+  if (catalogImage) return { src: catalogImage, alt: `Foto de ${item}` };
+
+  const normalizedItem = item.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, ' ').trim();
+  if (normalizedItem === 'camisa polo stone 2026') {
     return { src: '/images/inventory/camisa-polo-stone-transparent.png', alt: 'Camisa polo verde Stone' };
   }
   return null;
@@ -81,6 +86,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
   const [section, setSection] = useState<Section>('MAQUINAS');
   const [franchiseFilter, setFranchiseFilter] = useState(isAdmin ? 'TODAS' : currentUser.franchiseId ?? '');
   const [stock, setStock] = useState<UniformInventoryRow[]>([]);
+  const [catalog, setCatalog] = useState<FranchiseInventoryCatalogItem[]>([]);
   const [stockMovements, setStockMovements] = useState<FranchiseInventoryMovement[]>([]);
   const [assets, setAssets] = useState<FranchiseAsset[]>([]);
   const [assetMovements, setAssetMovements] = useState<FranchiseAssetMovement[]>([]);
@@ -90,8 +96,10 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
   const [showStockForm, setShowStockForm] = useState(false);
+  const [editingStock, setEditingStock] = useState<UniformInventoryRow | null>(null);
   const [editingAsset, setEditingAsset] = useState<FranchiseAsset | null>(null);
   const [showAssetForm, setShowAssetForm] = useState(false);
+  const [showImport, setShowImport] = useState(false);
 
   const visibleFranchises = useMemo(
     () => (isAdmin ? franchises : franchises.filter((franchise) => franchise.id === currentUser.franchiseId)),
@@ -103,12 +111,13 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
   const reload = useCallback(async () => {
     setLoading(true);
     const results = await Promise.allSettled([
-      fetchUniformInventory(), fetchFranchiseInventoryMovements(), fetchFranchiseAssets(), fetchFranchiseAssetMovements(),
+      fetchUniformInventory(), fetchFranchiseInventoryMovements(), fetchFranchiseAssets(), fetchFranchiseAssetMovements(), fetchFranchiseInventoryCatalog(),
     ]);
     if (results[0].status === 'fulfilled') setStock(results[0].value);
     if (results[1].status === 'fulfilled') setStockMovements(results[1].value);
     if (results[2].status === 'fulfilled') setAssets(results[2].value);
     if (results[3].status === 'fulfilled') setAssetMovements(results[3].value);
+    if (results[4].status === 'fulfilled') setCatalog(results[4].value);
     const failed = results.find((result) => result.status === 'rejected');
     setError(failed?.status === 'rejected'
       ? 'Não foi possível carregar todos os dados. Confira se a migração do módulo já foi aplicada no Supabase e tente novamente.'
@@ -129,7 +138,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
     && `${machine.serialNumber} ${machine.model} ${machine.currentCustodyName}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')),
   ), [agents, franchiseFilter, isGroupView, machines, search]);
 
-  const stockLocation = section === 'OFICINA' ? 'OFICINA' : 'ARMARIO';
+  const stockLocation = section === 'OFICINA' ? 'OFICINA' : section === 'MAQUINAS' ? 'MAQUINAS' : 'ARMARIO';
   const scopedStock = useMemo(() => stock.filter((row) =>
     row.location === stockLocation
     && (isGroupView || row.franchiseId === franchiseFilter)
@@ -148,7 +157,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
       current.quantity += row.quantityAvailable;
       current.minimum += row.minimumQuantity;
       if (row.quantityAvailable < row.minimumQuantity) current.atRisk += 1;
-      current.franchises.push({ id: row.franchiseId, name: franchise?.name ?? 'Franquia', quantity: row.quantityAvailable, minimum: row.minimumQuantity });
+      current.franchises.push({ id: row.franchiseId, inventoryId: row.id, name: franchise?.name ?? 'Franquia', quantity: row.quantityAvailable, minimum: row.minimumQuantity });
       grouped.set(key, current);
     });
     return [...grouped.values()].sort((a, b) => a.item.localeCompare(b.item, 'pt-BR'));
@@ -188,10 +197,42 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
         movementType, quantity, note: String(form.get('note') || ''),
       });
       setShowStockForm(false);
-      setNotice(`${movementName[movementType]} registrada no ${stockLocation === 'ARMARIO' ? 'Armário' : 'Oficina'}.`);
+      setNotice(`${movementName[movementType]} registrada em ${stockLocation === 'ARMARIO' ? 'Armário' : stockLocation === 'OFICINA' ? 'Oficina' : 'Máquinas'}.`);
       await reload();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Não foi possível registrar a movimentação.');
+    } finally { setSaving(false); }
+  };
+
+  const handleStockEdit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingStock) return;
+    const form = new FormData(event.currentTarget);
+    const quantity = Number(form.get('quantity'));
+    const minimumQuantity = Number(form.get('minimumQuantity'));
+    if (!Number.isFinite(quantity) || quantity < 0 || !Number.isFinite(minimumQuantity) || minimumQuantity < 0) {
+      setError('Informe um saldo e um estoque mínimo iguais ou maiores que zero.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await updateFranchiseInventoryItem({
+        inventoryId: editingStock.id,
+        location: String(form.get('location')) as 'ARMARIO' | 'OFICINA',
+        category: String(form.get('category')) as InventoryCategory,
+        item: String(form.get('item') || ''),
+        size: String(form.get('size') || ''),
+        unit: String(form.get('unit') || ''),
+        minimumQuantity,
+        quantity,
+        note: String(form.get('note') || ''),
+      });
+      setEditingStock(null);
+      setNotice('Cadastro do item corrigido.');
+      await reload();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Não foi possível corrigir o item.');
     } finally { setSaving(false); }
   };
 
@@ -303,11 +344,11 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
         {scopedMachines.length > 100 && <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">Exibindo 100 de {scopedMachines.length} máquinas. Use a busca para localizar uma série.</p>}
       </section>}
 
-      {(section === 'ARMARIO' || section === 'OFICINA') && <>
+      {(section === 'ARMARIO' || section === 'OFICINA' || section === 'MAQUINAS') && <>
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div><h2 className="text-lg font-extrabold text-slate-900">{section === 'ARMARIO' ? 'Armário da franquia' : 'Oficina da franquia'}</h2><p className="mt-1 text-sm text-slate-500">{isGroupView ? 'Saldos somados do grupo, com a posição de cada franquia disponível em cada item.' : `Saldo e movimentações do ${section === 'ARMARIO' ? 'Armário' : 'estoque da Oficina'} de ${groupLabel}.`}</p></div>
-            <button type="button" onClick={() => setShowStockForm(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Registrar movimentação</button>
+            <div><h2 className="text-lg font-extrabold text-slate-900">{section === 'ARMARIO' ? 'Armário da franquia' : section === 'OFICINA' ? 'Oficina da franquia' : 'Estoque de máquinas'}</h2><p className="mt-1 text-sm text-slate-500">{isGroupView ? 'Saldos somados do grupo, com a posição de cada franquia disponível em cada item.' : `Saldo e movimentações de ${section === 'ARMARIO' ? 'Armário' : section === 'OFICINA' ? 'Oficina' : 'Máquinas'} de ${groupLabel}.`}</p></div>
+            <div className="flex flex-wrap gap-2">{isAdmin && <button type="button" onClick={() => setShowImport(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50"><Upload className="h-4 w-4" />Importar catálogo</button>}<button type="button" onClick={() => setShowStockForm(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Registrar movimentação</button></div>
           </div>
           {loading ? <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5" aria-label="Carregando itens do estoque">{Array.from({ length: 4 }, (_, index) => <div key={index} className="overflow-hidden rounded-2xl border border-slate-200"><div className="aspect-[4/3] animate-pulse bg-slate-100" /><div className="space-y-3 p-4"><div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" /><div className="h-5 w-2/3 animate-pulse rounded bg-slate-100" /><div className="h-10 animate-pulse rounded bg-slate-50" /></div></div>)}</div> : aggregatedStock.length ? (
             <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5">
@@ -323,24 +364,27 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
                     <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow-sm ${row.atRisk ? 'bg-amber-100 text-amber-900' : 'bg-white/95 text-emerald-900'}`}>{row.atRisk ? 'Abaixo do mínimo' : 'Em estoque'}</span>
                   </div>
                   <div className="space-y-4 p-4">
-                    <div className="min-h-[3.4rem]">
+                    <div className="flex min-h-[3.4rem] items-start justify-between gap-2">
+                      <div className="min-w-0">
                       <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-800">{categoryName[row.category]}</p>
                       <h3 className="mt-1 text-base font-extrabold leading-tight text-slate-900">{row.item}</h3>
                       {row.size && <p className="mt-1 text-xs font-medium text-slate-500">Tamanho · {row.size}</p>}
+                      </div>
+                      {!isGroupView && row.franchises[0] && <button type="button" onClick={() => setEditingStock(stock.find((entry) => entry.id === row.franchises[0].inventoryId) ?? null)} aria-label={`Corrigir ${row.item}`} title="Corrigir item" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"><Pencil className="h-3.5 w-3.5" />Editar</button>}
                     </div>
                     <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3">
                       <div><p className="text-[11px] font-semibold text-slate-500">Saldo</p><p className="mt-0.5 text-xl font-black tabular-nums text-slate-900">{row.quantity}<span className="ml-1 text-xs font-semibold text-slate-500">{row.unit}</span></p></div>
                       <div className="text-right"><p className="text-[11px] font-semibold text-slate-500">Mínimo</p><p className="mt-0.5 text-xl font-bold tabular-nums text-slate-700">{row.minimum}<span className="ml-1 text-xs font-semibold text-slate-500">{row.unit}</span></p></div>
                     </div>
                     {isGroupView && row.franchises.length > 0 && <div className="space-y-1.5 border-t border-slate-100 pt-3">
-                      {row.franchises.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-slate-600">{entry.name}</span><span className="shrink-0 font-bold tabular-nums text-slate-800">{entry.quantity} {row.unit}</span></div>)}
+                      {row.franchises.map((entry) => <div key={entry.id} className="flex items-center justify-between gap-3 text-xs"><span className="truncate text-slate-600">{entry.name}</span><div className="flex shrink-0 items-center gap-2"><span className="font-bold tabular-nums text-slate-800">{entry.quantity} {row.unit}</span><button type="button" onClick={() => setEditingStock(stock.find((item) => item.id === entry.inventoryId) ?? null)} aria-label={`Corrigir ${row.item} na franquia ${entry.name}`} title={`Editar estoque de ${entry.name}`} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-900"><Pencil className="h-3.5 w-3.5" /></button></div></div>)}
                     </div>}
                     {isGroupView && row.atRisk > 0 && <p className="text-xs font-semibold text-amber-800">{row.atRisk} franquia(s) abaixo do mínimo</p>}
                   </div>
                 </article>;
               })}
             </div>
-          ) : <div className="px-5 py-14 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-800"><Package className="h-7 w-7" /></span><p className="mt-4 text-sm font-bold text-slate-800">Ainda não há itens registrados nesta área.</p><p className="mt-1 text-sm text-slate-500">Registre a primeira movimentação para montar o catálogo da franquia.</p></div>}
+          ) : <div className="px-5 py-14 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-800"><Package className="h-7 w-7" /></span><p className="mt-4 text-sm font-bold text-slate-800">Ainda não há itens registrados nesta área.</p><p className="mt-1 text-sm text-slate-500">Importe o catálogo geral para criar os itens com saldo inicial zero.</p></div>}
         </section>
         <MovementHistory movements={scopedStockMovements} franchises={franchises} agents={agents} loading={loading} />
       </>}
@@ -348,8 +392,23 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
       {section === 'PATRIMONIO' && <>
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div><h2 className="text-lg font-extrabold text-slate-900">Bens da franquia</h2><p className="mt-1 text-sm text-slate-500">Cada bem tem cadastro e histórico próprios. No consolidado, os registros continuam ligados à unidade de origem.</p></div>
-            <button type="button" onClick={() => { setEditingAsset(null); setShowAssetForm(true); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Cadastrar bem</button>
+            <div><h2 className="text-lg font-extrabold text-slate-900">Catálogo geral do grupo</h2><p className="mt-1 text-sm text-slate-500">Cadastre cada descrição uma vez. Os saldos começam zerados e são preenchidos dentro de cada franquia; o total do grupo é a soma desses saldos.</p></div>
+            {isAdmin && <button type="button" onClick={() => setShowImport(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Upload className="h-4 w-4" />Importar catálogo</button>}
+          </div>
+          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-5 py-3 font-bold">Item</th><th className="px-5 py-3 font-bold">Categoria</th><th className="px-5 py-3 font-bold">Áreas</th><th className="px-5 py-3 text-right font-bold">Saldo geral</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">{loading ? <LoadingRow columns={4} /> : catalog.filter((item) => `${item.item} ${item.category}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).map((item) => {
+              const itemRows = stock.filter((row) => row.catalogItemId === item.id && (isGroupView || row.franchiseId === franchiseFilter));
+              const quantity = itemRows.reduce((sum, row) => sum + row.quantityAvailable, 0);
+              return <tr key={item.id} className="hover:bg-slate-50/70"><td className="px-5 py-3.5"><p className="font-bold text-slate-900">{item.item}{item.size ? ` · ${item.size}` : ''}</p><p className="mt-0.5 text-xs text-slate-500">Unidade: {item.unit}</p></td><td className="px-5 py-3.5 text-slate-600">{categoryName[item.category]}</td><td className="px-5 py-3.5 text-slate-600">{[item.trackArmario && 'Armário', item.trackOficina && 'Oficina', item.trackMaquinas && 'Máquinas'].filter(Boolean).join(' · ')}</td><td className="px-5 py-3.5 text-right font-extrabold tabular-nums text-slate-900">{quantity} {item.unit}</td></tr>;
+            })}{!loading && catalog.length === 0 && <EmptyRow columns={4} message="O catálogo está vazio. Importe uma planilha com nome, categoria e áreas de uso." />}</tbody>
+          </table></div>
+          <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">Para preencher ou corrigir quantidades, abra Máquinas, Armário ou Oficina e selecione a franquia no topo.</p>
+        </section>
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div><h2 className="text-lg font-extrabold text-slate-900">Bens individuais</h2><p className="mt-1 text-sm text-slate-500">Use para itens que precisam de responsável, etiqueta ou número de série. Os saldos por franquia ficam no catálogo geral acima.</p></div>
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setEditingAsset(null); setShowAssetForm(true); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Cadastrar bem</button></div>
           </div>
           <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-5 py-3 font-bold">Bem</th><th className="px-5 py-3 font-bold">Identificação</th><th className="px-5 py-3 font-bold">Franquia e local</th><th className="px-5 py-3 font-bold">Responsável</th><th className="px-5 py-3 font-bold">Situação</th><th className="px-5 py-3" /></tr></thead>
@@ -371,12 +430,24 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
 
       {showStockForm && <StockMovementModal
         location={stockLocation}
+        catalog={catalog}
         franchises={visibleFranchises}
         franchiseId={isGroupView ? '' : franchiseFilter}
         canChooseFranchise={isGroupView}
         saving={saving}
         onClose={() => setShowStockForm(false)}
         onSubmit={handleStockMovement}
+      />}
+      {showImport && <InventoryImportModal
+        saving={saving} onClose={() => setShowImport(false)}
+        onImport={async (rows) => {
+          setSaving(true); setError('');
+          try {
+            const count = await importFranchiseInventoryCatalog(rows);
+            setShowImport(false); setNotice(`${count} item(ns) adicionado(s) ao catálogo geral. Os saldos das franquias começaram em zero.`); await reload();
+          } catch (caught) { setError(caught instanceof Error ? caught.message : 'Não foi possível importar o catálogo. Confira se a migração já foi aplicada no Supabase.'); }
+          finally { setSaving(false); }
+        }}
       />}
       {showAssetForm && <AssetModal
         asset={editingAsset}
@@ -387,6 +458,14 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
         saving={saving}
         onClose={() => { setShowAssetForm(false); setEditingAsset(null); }}
         onSubmit={handleAssetSave}
+      />}
+      {editingStock && <StockEditModal
+        key={editingStock.id}
+        row={editingStock}
+        franchiseName={franchises.find((franchise) => franchise.id === editingStock.franchiseId)?.name ?? 'Franquia'}
+        saving={saving}
+        onClose={() => setEditingStock(null)}
+        onSubmit={handleStockEdit}
       />}
     </div>
   );
@@ -432,25 +511,60 @@ const ModalShell: React.FC<{ title: string; subtitle: string; onClose: () => voi
 );
 
 const StockMovementModal: React.FC<{
-  location: 'ARMARIO' | 'OFICINA'; franchises: Franchise[]; franchiseId: string; canChooseFranchise: boolean;
+  location: 'ARMARIO' | 'OFICINA' | 'MAQUINAS'; catalog: FranchiseInventoryCatalogItem[]; franchises: Franchise[]; franchiseId: string; canChooseFranchise: boolean;
   saving: boolean; onClose: () => void; onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-}> = ({ location, franchises, franchiseId, canChooseFranchise, saving, onClose, onSubmit }) => (
-  <ModalShell title={`Movimentar ${location === 'ARMARIO' ? 'Armário' : 'Oficina'}`} subtitle="Registre entrada, saída ou ajuste para uma franquia." onClose={onClose}>
+}> = ({ location, catalog, franchises, franchiseId, canChooseFranchise, saving, onClose, onSubmit }) => {
+  const availableItems = catalog.filter((item) => location === 'ARMARIO' ? item.trackArmario : location === 'OFICINA' ? item.trackOficina : item.trackMaquinas);
+  const [selectedCatalogId, setSelectedCatalogId] = useState('');
+  const [category, setCategory] = useState<InventoryCategory>(location === 'OFICINA' ? 'MANUTENCAO_VEICULOS' : location === 'MAQUINAS' ? 'EQUIPAMENTOS' : 'PATRIMONIO');
+  const selectedItem = availableItems.find((item) => item.id === selectedCatalogId);
+  return (
+  <ModalShell title={`Movimentar ${location === 'ARMARIO' ? 'Armário' : location === 'OFICINA' ? 'Oficina' : 'Máquinas'}`} subtitle="Registre entrada, saída ou ajuste para uma franquia." onClose={onClose}>
     <form onSubmit={onSubmit} className="grid gap-4 p-5 sm:grid-cols-2 sm:p-7">
       {canChooseFranchise && <Field label="Franquia"><select required name="franchiseId" defaultValue="" className={inputClass}><option value="" disabled>Selecione uma franquia</option>{franchises.map((franchise) => <option key={franchise.id} value={franchise.id}>{franchise.name}</option>)}</select></Field>}
       {!canChooseFranchise && <input type="hidden" name="franchiseId" value={franchiseId} />}
       <Field label="Movimentação"><select name="movementType" className={inputClass}><option value="ENTRADA">Entrada</option><option value="SAIDA">Saída</option><option value="AJUSTE">Ajustar saldo</option></select></Field>
-      <Field label="Item"><input required name="item" placeholder={location === 'OFICINA' ? 'Ex.: Óleo para moto' : 'Ex.: Camisa polo'} className={inputClass} /></Field>
-      <Field label="Categoria"><select name="category" className={inputClass} defaultValue={location === 'OFICINA' ? 'MANUTENCAO_VEICULOS' : 'PATRIMONIO'}>{location === 'OFICINA' ? <option value="MANUTENCAO_VEICULOS">Peças e manutenção</option> : <><option value="PATRIMONIO">Uso geral e fardamento</option><option value="EQUIPAMENTOS">Equipamentos e acessórios</option></>}</select></Field>
+      <Field label="Item"><select required value={selectedCatalogId} onChange={(event) => { setSelectedCatalogId(event.target.value); setCategory(availableItems.find((item) => item.id === event.target.value)?.category ?? category); }} className={inputClass}><option value="" disabled>Selecione do catálogo</option>{availableItems.map((item) => <option key={item.id} value={item.id}>{item.item}{item.size ? ` · ${item.size}` : ''}</option>)}</select></Field>
+      <input type="hidden" name="item" value={selectedItem?.item ?? ''} />
+      <input type="hidden" name="size" value={selectedItem?.size ?? ''} />
+      <input type="hidden" name="category" value={category} />
       <Field label="Quantidade"><input required name="quantity" type="number" min="0" step="0.01" defaultValue="1" className={inputClass} /></Field>
       <Field label="Unidade"><select name="unit" className={inputClass}><option value="un">Unidade</option><option value="par">Par</option><option value="L">Litro</option><option value="kg">Quilograma</option><option value="jogo">Jogo/kit</option></select></Field>
-      <Field label="Tamanho ou especificação"><input name="size" placeholder="Opcional" className={inputClass} /></Field>
+      <Field label="Tamanho ou especificação"><input value={selectedItem?.size ?? ''} readOnly className={`${inputClass} bg-slate-50`} placeholder="Definido no catálogo" /></Field>
       <Field label="Estoque mínimo"><input name="minimumQuantity" type="number" min="0" step="0.01" placeholder="Manter o atual" className={inputClass} /></Field>
       <div className="sm:col-span-2"><Field label="Observação"><input name="note" placeholder="Ex.: troca de óleo da moto placa ABC1D23" className={inputClass} /></Field></div>
       <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 sm:col-span-2"><button type="button" onClick={onClose} className="min-h-10 rounded-xl px-4 text-sm font-bold text-slate-600 hover:bg-slate-100">Cancelar</button><button disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Salvar movimentação</button></div>
     </form>
   </ModalShell>
-);
+  );
+};
+
+const StockEditModal: React.FC<{
+  row: UniformInventoryRow;
+  franchiseName: string;
+  saving: boolean;
+  onClose: () => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}> = ({ row, franchiseName, saving, onClose, onSubmit }) => {
+  const [location, setLocation] = useState(row.location);
+  const [category, setCategory] = useState<InventoryCategory>(row.category);
+  const updateLocation = (nextLocation: 'ARMARIO' | 'OFICINA' | 'MAQUINAS') => setLocation(nextLocation);
+
+  return <ModalShell title="Corrigir item" subtitle={`${franchiseName} · ajuste o cadastro ou o saldo`} onClose={onClose}>
+    <form onSubmit={onSubmit} className="grid gap-4 p-5 sm:grid-cols-2 sm:p-7">
+      <Field label="Nome do item"><input required name="item" maxLength={160} defaultValue={row.item} className={inputClass} /></Field>
+      <Field label="Local"><select name="location" value={location} onChange={(event) => updateLocation(event.target.value as 'ARMARIO' | 'OFICINA' | 'MAQUINAS')} className={inputClass}><option value="ARMARIO">Armário</option><option value="OFICINA">Oficina</option><option value="MAQUINAS">Máquinas</option></select></Field>
+      <Field label="Categoria"><select name="category" value={category} onChange={(event) => setCategory(event.target.value as InventoryCategory)} className={inputClass}><option value="PATRIMONIO">Uso geral e fardamento</option><option value="EQUIPAMENTOS">Equipamentos e acessórios</option><option value="MANUTENCAO_VEICULOS">Peças e manutenção</option></select></Field>
+      <Field label="Tamanho ou especificação"><input name="size" maxLength={80} defaultValue={row.size} placeholder="Sem especificação" className={inputClass} /></Field>
+      <Field label="Unidade"><input required name="unit" maxLength={16} defaultValue={row.unit} placeholder="Ex.: un, par, L" className={inputClass} /></Field>
+      <Field label="Estoque mínimo"><input required name="minimumQuantity" type="number" min="0" step="0.01" defaultValue={row.minimumQuantity} className={inputClass} /></Field>
+      <Field label="Saldo atual"><input required name="quantity" type="number" min="0" step="0.01" defaultValue={row.quantityAvailable} className={inputClass} /></Field>
+      <div className="rounded-xl bg-emerald-50 px-3.5 py-3 text-xs leading-5 text-emerald-950 sm:col-span-2">Se você alterar o saldo, a correção ficará registrada no histórico do estoque.</div>
+      <div className="sm:col-span-2"><Field label="Motivo da correção"><input name="note" maxLength={300} placeholder="Ex.: nome digitado incorretamente" className={inputClass} /></Field></div>
+      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 sm:col-span-2"><button type="button" onClick={onClose} className="min-h-10 rounded-xl px-4 text-sm font-bold text-slate-600 hover:bg-slate-100">Cancelar</button><button disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Salvar correção</button></div>
+    </form>
+  </ModalShell>;
+};
 
 const AssetModal: React.FC<{
   asset: FranchiseAsset | null; franchises: Franchise[]; agents: UserAgent[]; franchiseId: string; canChooseFranchise: boolean;
@@ -473,6 +587,83 @@ const AssetModal: React.FC<{
       <div className="sm:col-span-2"><Field label="Observações"><textarea name="notes" rows={2} defaultValue={asset?.notes ?? ''} className={`${inputClass} py-2.5`} /></Field></div>
       <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 sm:col-span-2"><button type="button" onClick={onClose} className="min-h-10 rounded-xl px-4 text-sm font-bold text-slate-600 hover:bg-slate-100">Cancelar</button><button disabled={saving} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-60">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}{asset ? 'Salvar alterações' : 'Cadastrar bem'}</button></div>
     </form>
+  </ModalShell>;
+};
+
+type CatalogImportRow = {
+  rowNumber: number; item: string; category: InventoryCategory; size: string; unit: string;
+  trackArmario: boolean; trackOficina: boolean; trackMaquinas: boolean; issue: string;
+};
+
+const normalizeHeader = (value: unknown) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const InventoryImportModal: React.FC<{
+  saving: boolean; onClose: () => void; onImport: (rows: CatalogImportRow[]) => Promise<void>;
+}> = ({ saving, onClose, onImport }) => {
+  const [rows, setRows] = useState<CatalogImportRow[]>([]);
+  const [fileName, setFileName] = useState('');
+  const [parseError, setParseError] = useState('');
+  const getField = (source: Record<string, unknown>, aliases: string[]) => {
+    const wanted = aliases.map(normalizeHeader);
+    const key = Object.keys(source).find((candidate) => wanted.some((alias) => normalizeHeader(candidate) === alias || normalizeHeader(candidate).startsWith(alias)));
+    return key ? source[key] : '';
+  };
+  const yes = (value: unknown) => ['sim', 's', 'yes', '1', 'true', 'x'].includes(normalizeHeader(value));
+  const parseFile = async (file?: File) => {
+    if (!file) return;
+    setParseError(''); setRows([]); setFileName(file.name);
+    try {
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json<Record<string, unknown>>(firstSheet, { defval: '' });
+      const parsedRows = data.map((source, index): CatalogImportRow => {
+        const item = String(getField(source, ['Item', 'Produto', 'Nome', 'Descrição', 'Bem']) ?? '').trim();
+        const rawCategory = normalizeHeader(getField(source, ['Categoria', 'Tipo']));
+        const category: InventoryCategory = rawCategory.includes('peca') || rawCategory.includes('oficina') || rawCategory.includes('oleo') || rawCategory.includes('lubrific')
+          ? 'MANUTENCAO_VEICULOS' : rawCategory.includes('equip') || rawCategory.includes('maquina') || rawCategory.includes('acessor') || rawCategory.includes('veiculo')
+            ? 'EQUIPAMENTOS' : 'PATRIMONIO';
+        const trackArmario = yes(getField(source, ['Armário?', 'Armário', 'Incluir Armário']));
+        const trackOficina = yes(getField(source, ['Oficina?', 'Oficina', 'Incluir Oficina']));
+        const trackMaquinas = yes(getField(source, ['Máquinas?', 'Máquinas', 'Maquinas', 'Incluir Máquinas']));
+        const hasAreaColumns = Object.keys(source).some((key) => ['armario', 'oficina', 'maquinas'].some((prefix) => normalizeHeader(key).startsWith(prefix)));
+        const legacyArmario = rawCategory.includes('manut') || rawCategory.includes('peca') || rawCategory.includes('oficina') || rawCategory.includes('veiculo') ? false : true;
+        const issue = !item ? 'Informe o nome do item.' : !rawCategory ? 'Informe a categoria.'
+          : hasAreaColumns && !trackArmario && !trackOficina && !trackMaquinas ? 'Marque pelo menos uma área onde o item é utilizado.'
+            : '';
+        return {
+          rowNumber: index + 2, item, category, size: String(getField(source, ['Tamanho', 'Grade']) ?? '').trim(),
+          unit: String(getField(source, ['Unidade', 'Medida']) ?? '').trim() || 'un',
+          trackArmario: hasAreaColumns ? trackArmario : legacyArmario,
+          trackOficina: hasAreaColumns ? trackOficina : !legacyArmario, trackMaquinas, issue,
+        };
+      }).filter((row) => row.item || row.issue);
+      const deduplicated = new Map<string, CatalogImportRow>();
+      parsedRows.forEach((row) => {
+        const key = `${normalizeHeader(row.item)}|${row.category}|${normalizeHeader(row.size)}|${normalizeHeader(row.unit)}`;
+        const existing = deduplicated.get(key);
+        if (!existing) deduplicated.set(key, row);
+        else {
+          existing.trackArmario ||= row.trackArmario;
+          existing.trackOficina ||= row.trackOficina;
+          existing.trackMaquinas ||= row.trackMaquinas;
+          if (row.issue && !existing.issue) existing.issue = row.issue;
+        }
+      });
+      const parsed = [...deduplicated.values()];
+      if (!data.length) setParseError('A primeira aba está vazia ou não contém uma linha de cabeçalho.');
+      else if (!parsed.length) setParseError('Nenhum item foi encontrado na planilha.');
+      else setRows(parsed);
+    } catch { setParseError('Não consegui ler esse arquivo. Use Excel (.xlsx/.xls) ou CSV.'); }
+  };
+  const validRows = rows.filter((row) => !row.issue);
+  return <ModalShell title="Importar catálogo geral" subtitle="Cadastre a descrição e categoria de cada item uma única vez. Os saldos começam em zero para as franquias." onClose={onClose}>
+    <div className="space-y-4 p-5 sm:p-7">
+      <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-emerald-300 bg-emerald-50 px-4 text-sm font-bold text-emerald-900 hover:bg-emerald-100"><Upload className="h-4 w-4" />{fileName || 'Escolher Excel ou CSV'}<input type="file" accept=".xlsx,.xls,.csv" className="sr-only" onChange={(event) => void parseFile(event.target.files?.[0])} /></label>
+      <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs leading-relaxed text-slate-500">Informe nome, categoria e as áreas de uso; não precisa preencher franquia nem quantidade. Depois cada unidade atualiza seu saldo.</p><a href="/templates/modelo-catalogo-itens.xlsx" download className="shrink-0 text-xs font-bold text-emerald-800 underline decoration-emerald-300 underline-offset-4 hover:text-emerald-950">Baixar planilha modelo</a></div>
+      {parseError && <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{parseError}</p>}
+      {rows.length > 0 && <div className="max-h-72 overflow-auto rounded-xl border border-slate-200"><table className="w-full min-w-[620px] text-left text-xs"><thead className="sticky top-0 bg-slate-50 text-slate-600"><tr><th className="p-2.5">Linha</th><th className="p-2.5">Item</th><th className="p-2.5">Categoria</th><th className="p-2.5">Áreas</th><th className="p-2.5">Validação</th></tr></thead><tbody className="divide-y divide-slate-100">{rows.map((row) => <tr key={row.rowNumber} className={row.issue ? 'bg-amber-50' : ''}><td className="p-2.5">{row.rowNumber}</td><td className="max-w-48 truncate p-2.5 font-semibold">{row.item || '—'}</td><td className="p-2.5">{categoryName[row.category]}</td><td className="p-2.5">{[row.trackArmario && 'Armário', row.trackOficina && 'Oficina', row.trackMaquinas && 'Máquinas'].filter(Boolean).join(', ') || '—'}</td><td className="p-2.5">{row.issue || 'Pronto'}</td></tr>)}</tbody></table></div>}
+      {rows.length > 0 && <p className="text-sm font-semibold text-slate-700">{validRows.length} linha(s) pronta(s){rows.length - validRows.length ? ` · ${rows.length - validRows.length} com erro (serão ignoradas)` : ''}.</p>}
+      <div className="flex justify-end gap-2 border-t border-slate-100 pt-4"><button type="button" onClick={onClose} className="min-h-10 rounded-xl px-4 text-sm font-bold text-slate-600 hover:bg-slate-100">Cancelar</button><button type="button" disabled={saving || !validRows.length} onClick={() => void onImport(validRows)} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{saving && <LoaderCircle className="h-4 w-4 animate-spin" />}Importar {validRows.length || ''} linha(s)</button></div>
+    </div>
   </ModalShell>;
 };
 

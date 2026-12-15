@@ -101,7 +101,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onActiveUtilityChange,
 }) => {
   const reduceMotion = !!useReducedMotion();
-  const [activeTab, setActiveTab] = useState<'FRANQUIAS' | 'AGENTES' | 'ESTOQUE' | 'VEICULOS' | 'GREEN_ANGELS'>('FRANQUIAS');
+  const [activeTab, setActiveTab] = useState<'FRANQUIAS' | 'AGENTES' | 'ESTOQUE' | 'VEICULOS' | 'GREEN_ANGELS'>(() => {
+    try {
+      const savedTab = currentUser?.id
+        ? window.sessionStorage.getItem(`hermes:admin-tab:${currentUser.id}`)
+        : null;
+      if (savedTab && ['FRANQUIAS', 'AGENTES', 'ESTOQUE', 'VEICULOS', 'GREEN_ANGELS'].includes(savedTab)) {
+        return savedTab as 'FRANQUIAS' | 'AGENTES' | 'ESTOQUE' | 'VEICULOS' | 'GREEN_ANGELS';
+      }
+    } catch {
+      // Usa a aba padrão se o armazenamento da sessão estiver bloqueado.
+    }
+    return 'FRANQUIAS';
+  });
+
+  useEffect(() => {
+    if (!currentUser?.id) return;
+    try {
+      window.sessionStorage.setItem(`hermes:admin-tab:${currentUser.id}`, activeTab);
+    } catch {
+      // A navegação continua normalmente quando o armazenamento não está disponível.
+    }
+  }, [activeTab, currentUser?.id]);
   const [selectedFranchise, setSelectedFranchise] = useState<Franchise | null>(null);
   const [selectedAgent, setSelectedAgent] = useState<UserAgent | null>(null);
   const [createMenuOpen, setCreateMenuOpen] = useState(false);

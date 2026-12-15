@@ -995,9 +995,10 @@ export type InventoryCategory = 'EQUIPAMENTOS' | 'MANUTENCAO_VEICULOS' | 'PATRIM
 
 export interface UniformInventoryRow {
   id: string;
+  catalogItemId: string | null;
   franchiseId: string;
   category: InventoryCategory;
-  location: 'ARMARIO' | 'OFICINA';
+  location: 'ARMARIO' | 'OFICINA' | 'MAQUINAS';
   item: string;
   size: string;
   unit: string;
@@ -1006,11 +1007,23 @@ export interface UniformInventoryRow {
   updatedAt: string;
 }
 
+export interface FranchiseInventoryCatalogItem {
+  id: string;
+  item: string;
+  category: InventoryCategory;
+  size: string;
+  unit: string;
+  trackArmario: boolean;
+  trackOficina: boolean;
+  trackMaquinas: boolean;
+  active: boolean;
+}
+
 export interface FranchiseInventoryMovement {
   id: string;
   inventoryId: string;
   franchiseId: string;
-  location: 'ARMARIO' | 'OFICINA';
+  location: 'ARMARIO' | 'OFICINA' | 'MAQUINAS';
   category: InventoryCategory;
   item: string;
   size: string;
@@ -1085,6 +1098,7 @@ export async function fetchUniformInventory(): Promise<UniformInventoryRow[]> {
   if (error) throw error;
   return (data ?? []).map((row: any) => ({
     id: row.id,
+    catalogItemId: row.catalog_item_id ?? null,
     franchiseId: row.franchise_id,
     category: row.category,
     location: row.storage_location ?? (row.category === 'MANUTENCAO_VEICULOS' ? 'OFICINA' : 'ARMARIO'),
@@ -1095,6 +1109,30 @@ export async function fetchUniformInventory(): Promise<UniformInventoryRow[]> {
     minimumQuantity: Number(row.minimum_quantity) || 0,
     updatedAt: row.updated_at,
   }));
+}
+
+export async function fetchFranchiseInventoryCatalog(): Promise<FranchiseInventoryCatalogItem[]> {
+  const { data, error } = await supabase.from('franchise_inventory_catalog').select('*').eq('active', true).order('category').order('item');
+  if (error) throw error;
+  return (data ?? []).map((row: any) => ({
+    id: row.id, item: row.item, category: row.category, size: row.size ?? '', unit: row.unit ?? 'un',
+    trackArmario: Boolean(row.track_armario), trackOficina: Boolean(row.track_oficina),
+    trackMaquinas: Boolean(row.track_maquinas), active: Boolean(row.active),
+  }));
+}
+
+export async function importFranchiseInventoryCatalog(items: Array<{
+  item: string; category: InventoryCategory; size: string; unit: string; trackArmario: boolean; trackOficina: boolean; trackMaquinas: boolean;
+}>): Promise<number> {
+  if (!items.length) return 0;
+  const payload = items.map((item) => ({
+    item: item.item.trim(), category: item.category, size: item.size.trim(), unit: item.unit.trim() || 'un',
+    track_armario: item.trackArmario, track_oficina: item.trackOficina, track_maquinas: item.trackMaquinas, active: true,
+  }));
+  const { data, error } = await supabase.from('franchise_inventory_catalog')
+    .upsert(payload, { onConflict: 'catalog_key' }).select('id');
+  if (error) throw error;
+  return data?.length ?? items.length;
 }
 
 export async function fetchFranchiseInventoryMovements(): Promise<FranchiseInventoryMovement[]> {
@@ -1121,7 +1159,7 @@ export async function fetchFranchiseInventoryMovements(): Promise<FranchiseInven
 
 export async function recordFranchiseInventoryMovement(input: {
   franchiseId: string;
-  location: 'ARMARIO' | 'OFICINA';
+  location: 'ARMARIO' | 'OFICINA' | 'MAQUINAS';
   category: InventoryCategory;
   item: string;
   size: string;
@@ -1145,6 +1183,31 @@ export async function recordFranchiseInventoryMovement(input: {
   });
   if (error) throw error;
   return Number(data) || 0;
+}
+
+export async function updateFranchiseInventoryItem(input: {
+  inventoryId: string;
+  location: 'ARMARIO' | 'OFICINA' | 'MAQUINAS';
+  category: InventoryCategory;
+  item: string;
+  size: string;
+  unit: string;
+  minimumQuantity: number;
+  quantity: number;
+  note: string;
+}): Promise<void> {
+  const { error } = await supabase.rpc('update_franchise_inventory_item', {
+    p_inventory_id: input.inventoryId,
+    p_location: input.location,
+    p_category: input.category,
+    p_item: input.item.trim(),
+    p_size: input.size.trim(),
+    p_unit: input.unit.trim(),
+    p_minimum_quantity: input.minimumQuantity,
+    p_quantity: input.quantity,
+    p_note: input.note.trim(),
+  });
+  if (error) throw error;
 }
 
 function rowToFranchiseAsset(row: any): FranchiseAsset {
