@@ -158,9 +158,9 @@
 /* ---------- Shell compartilhado: fundo e trilhos laterais ---------- */
 :root[data-theme="stone"][data-mode="vidro"] body::before {
   background:
-    radial-gradient(58rem 38rem at 4% -8%, rgba(0,215,0,.06), transparent 66%),
-    radial-gradient(52rem 34rem at 98% 5%, rgba(0,130,103,.07), transparent 64%),
-    linear-gradient(135deg, #96A096 0%, #C8D2C8 38%, #ECF1EB 76%, #F5FFF5 100%);
+    radial-gradient(46rem 34rem at 8% 28%, rgba(0,215,0,.055), transparent 72%),
+    radial-gradient(38rem 30rem at 96% 88%, rgba(0,130,103,.05), transparent 72%),
+    #ECF1EB;
 }
 :root[data-theme="stone"][data-mode="vidro"] :is([data-st="admin-dock"],[data-st="leader-dock"],[data-st="agent-dock"],[data-st="perf-nav"],[data-st="inventory-nav"]) {
   z-index: 40;
