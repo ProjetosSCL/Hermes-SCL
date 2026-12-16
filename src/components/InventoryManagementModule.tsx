@@ -329,7 +329,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
         ))}
       </nav>
 
-      <div data-st="admin-toolbar" className="flex flex-col gap-3 rounded-[26px] border border-white/70 bg-white/75 p-3 shadow-sm xl:flex-row xl:items-center xl:justify-between">
+      <div data-st="inventory-controls" className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="relative w-full xl:w-72">
           <label htmlFor="inventory-search" className="sr-only">Buscar no estoque</label>
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
