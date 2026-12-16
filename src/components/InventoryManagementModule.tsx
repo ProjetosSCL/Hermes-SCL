@@ -2,7 +2,7 @@ import React, { FormEvent, useCallback, useEffect, useMemo, useState } from 'rea
 import * as XLSX from 'xlsx';
 import {
   Archive, ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Boxes, Building2, Check, CircleAlert,
-  ClipboardList, Clock3, Laptop, LoaderCircle, Package, Pencil, Plus, Search, Smartphone,
+  ClipboardList, Clock3, Laptop, LayoutGrid, List, LoaderCircle, Package, Pencil, Plus, Search, Smartphone,
   Upload, Wrench, X,
 } from 'lucide-react';
 import type { Franchise, Machine, UserAgent } from '../types';
@@ -95,6 +95,8 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('TODAS');
+  const [directoryView, setDirectoryView] = useState<'grid' | 'table'>('grid');
   const [showStockForm, setShowStockForm] = useState(false);
   const [editingStock, setEditingStock] = useState<UniformInventoryRow | null>(null);
   const [editingAsset, setEditingAsset] = useState<FranchiseAsset | null>(null);
@@ -167,6 +169,24 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
     (isGroupView || asset.franchiseId === franchiseFilter)
     && `${asset.name} ${asset.category} ${asset.assetTag} ${asset.serialNumber}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')),
   ), [assets, franchiseFilter, isGroupView, search]);
+
+  const categoryOptions = useMemo(() => {
+    const labels = new Set<string>();
+    if (section === 'PATRIMONIO') {
+      catalog.forEach((item) => labels.add(categoryName[item.category]));
+      assets.filter((asset) => isGroupView || asset.franchiseId === franchiseFilter).forEach((asset) => labels.add(asset.category));
+    } else {
+      stock.filter((row) => row.location === stockLocation && (isGroupView || row.franchiseId === franchiseFilter))
+        .forEach((row) => labels.add(categoryName[row.category]));
+    }
+    return [...labels].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [assets, catalog, franchiseFilter, isGroupView, section, stock, stockLocation]);
+  const filteredAggregatedStock = useMemo(() => aggregatedStock.filter((row) => categoryFilter === 'TODAS' || categoryName[row.category] === categoryFilter), [aggregatedStock, categoryFilter]);
+  const filteredAssets = useMemo(() => scopedAssets.filter((asset) => categoryFilter === 'TODAS' || asset.category === categoryFilter), [categoryFilter, scopedAssets]);
+  const filteredCatalog = useMemo(() => catalog.filter((item) =>
+    `${item.item} ${item.category}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))
+    && (categoryFilter === 'TODAS' || categoryName[item.category] === categoryFilter),
+  ), [catalog, categoryFilter, search]);
 
   const scopedStockMovements = useMemo(() => stockMovements.filter((movement) =>
     movement.location === stockLocation && (isGroupView || movement.franchiseId === franchiseFilter),
@@ -288,7 +308,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
             <div className="min-w-52">
               <label htmlFor="inventory-franchise" className="mb-1.5 block text-xs font-semibold text-emerald-100">Unidade</label>
               {isAdmin ? (
-                <select id="inventory-franchise" value={franchiseFilter} onChange={(event) => setFranchiseFilter(event.target.value)} className="min-h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white outline-none focus:ring-2 focus:ring-emerald-200">
+                <select id="inventory-franchise" value={franchiseFilter} onChange={(event) => { setFranchiseFilter(event.target.value); setCategoryFilter('TODAS'); }} className="min-h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white outline-none focus:ring-2 focus:ring-emerald-200">
                   <option value="TODAS" className="text-slate-900">Grupo SCL · todas as franquias</option>
                   {visibleFranchises.map((franchise) => <option className="text-slate-900" key={franchise.id} value={franchise.id}>{franchise.name}</option>)}
                 </select>
@@ -296,23 +316,37 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
                 <div className="flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 text-sm font-semibold"><Building2 className="h-4 w-4 text-emerald-200" />{currentUser.franchiseName}</div>
               )}
             </div>
-            <div className="relative min-w-52">
-              <label htmlFor="inventory-search" className="mb-1.5 block text-xs font-semibold text-emerald-100">Buscar item</label>
-              <Search className="absolute bottom-3 left-3 h-4 w-4 text-emerald-100/70" />
-              <input id="inventory-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nome, etiqueta ou série" className="min-h-11 w-full rounded-xl border border-white/20 bg-white/10 pl-9 pr-3 text-sm text-white outline-none placeholder:text-emerald-100/60 focus:ring-2 focus:ring-emerald-200" />
-            </div>
           </div>
         </div>
       </section>
 
       <nav data-st="inventory-nav" aria-label="Áreas de estoque e patrimônio" className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
         {SECTION_LIST.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" title={label} aria-label={label} onClick={() => { setSection(id); setSearch(''); }} aria-current={section === id ? 'page' : undefined}
+          <button key={id} type="button" title={label} aria-label={label} onClick={() => { setSection(id); setSearch(''); setCategoryFilter('TODAS'); }} aria-current={section === id ? 'page' : undefined}
             className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-bold transition ${section === id ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>
             <Icon className="h-4 w-4" /><span>{label}</span>
           </button>
         ))}
       </nav>
+
+      <div data-st="admin-toolbar" className="flex flex-col gap-3 rounded-[26px] border border-white/70 bg-white/75 p-3 shadow-sm xl:flex-row xl:items-center xl:justify-between">
+        <div className="relative w-full xl:w-72">
+          <label htmlFor="inventory-search" className="sr-only">Buscar no estoque</label>
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <input id="inventory-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por item, categoria ou série..." className="h-11 w-full rounded-full border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20" />
+        </div>
+        <div role="group" aria-label="Filtrar por categoria" className="flex max-w-full shrink-0 items-center gap-1 overflow-x-auto rounded-full border border-white/90 bg-white/70 p-1 shadow-sm">
+          {['TODAS', ...categoryOptions].map((category) => <button key={category} type="button" aria-pressed={categoryFilter === category} onClick={() => setCategoryFilter(category)} className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${categoryFilter === category ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'}`}>{category === 'TODAS' ? 'Todas' : category}</button>)}
+        </div>
+        <div role="group" aria-label="Modo de visualização" className="inline-flex shrink-0 items-center rounded-full border border-white/90 bg-white/70 p-1 shadow-sm">
+          <button type="button" aria-label="Visualizar em grade" aria-pressed={directoryView === 'grid'} onClick={() => setDirectoryView('grid')} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${directoryView === 'grid' ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}><LayoutGrid className="h-4 w-4" />Grid</button>
+          <button type="button" aria-label="Visualizar em tabela" aria-pressed={directoryView === 'table'} onClick={() => setDirectoryView('table')} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${directoryView === 'table' ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}><List className="h-4 w-4" />Tabela</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {isAdmin && <button type="button" onClick={() => setShowImport(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm transition hover:bg-slate-50"><Upload className="h-4 w-4" />Importar catálogo</button>}
+          {section === 'PATRIMONIO' ? <button type="button" onClick={() => { setEditingAsset(null); setShowAssetForm(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-emerald-800 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"><Plus className="h-4 w-4" />Cadastrar bem</button> : <button type="button" onClick={() => setShowStockForm(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-emerald-800 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-900"><Plus className="h-4 w-4" />Registrar movimentação</button>}
+        </div>
+      </div>
 
       {notice && <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900"><span className="flex items-center gap-2"><Check className="h-4 w-4" />{notice}</span><button type="button" aria-label="Fechar aviso" onClick={() => setNotice('')}><X className="h-4 w-4" /></button></div>}
       {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span className="flex items-start gap-2"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{error}</span><button type="button" onClick={() => void reload()} className="min-h-9 rounded-lg border border-amber-300 px-3 text-xs font-bold text-amber-950 hover:bg-amber-100">Tentar novamente</button></div>}
@@ -348,11 +382,19 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
         <section data-st="card" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="text-lg font-extrabold text-slate-900">{section === 'ARMARIO' ? 'Armário da franquia' : section === 'OFICINA' ? 'Oficina da franquia' : 'Estoque de máquinas'}</h2><p className="mt-1 text-sm text-slate-500">{isGroupView ? 'Saldos somados do grupo, com a posição de cada franquia disponível em cada item.' : `Saldo e movimentações de ${section === 'ARMARIO' ? 'Armário' : section === 'OFICINA' ? 'Oficina' : 'Máquinas'} de ${groupLabel}.`}</p></div>
-            <div className="flex flex-wrap gap-2">{isAdmin && <button type="button" onClick={() => setShowImport(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50"><Upload className="h-4 w-4" />Importar catálogo</button>}<button type="button" onClick={() => setShowStockForm(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Registrar movimentação</button></div>
           </div>
-          {loading ? <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5" aria-label="Carregando itens do estoque">{Array.from({ length: 4 }, (_, index) => <div key={index} className="overflow-hidden rounded-2xl border border-slate-200"><div className="aspect-[4/3] animate-pulse bg-slate-100" /><div className="space-y-3 p-4"><div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" /><div className="h-5 w-2/3 animate-pulse rounded bg-slate-100" /><div className="h-10 animate-pulse rounded bg-slate-50" /></div></div>)}</div> : aggregatedStock.length ? (
+          {loading ? <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5" aria-label="Carregando itens do estoque">{Array.from({ length: 4 }, (_, index) => <div key={index} className="overflow-hidden rounded-2xl border border-slate-200"><div className="aspect-[4/3] animate-pulse bg-slate-100" /><div className="space-y-3 p-4"><div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" /><div className="h-5 w-2/3 animate-pulse rounded bg-slate-100" /><div className="h-10 animate-pulse rounded bg-slate-50" /></div></div>)}</div> : directoryView === 'table' ? (
+            <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left text-sm">
+              <thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-5 py-3 font-bold">Item</th><th className="px-5 py-3 font-bold">Categoria</th><th className="px-5 py-3 font-bold">Tamanho</th><th className="px-5 py-3 text-right font-bold">Saldo</th><th className="px-5 py-3 text-right font-bold">Mínimo</th><th className="px-5 py-3 font-bold">Franquias e saldos</th></tr></thead>
+              <tbody className="divide-y divide-slate-100">{filteredAggregatedStock.map((row) => <tr key={row.key} className="hover:bg-slate-50/70">
+                <td className="px-5 py-3.5 font-bold text-slate-900">{row.item}</td><td className="px-5 py-3.5 text-slate-600">{categoryName[row.category]}</td><td className="px-5 py-3.5 text-slate-600">{row.size || '—'}</td>
+                <td className="px-5 py-3.5 text-right font-extrabold tabular-nums text-slate-900">{row.quantity} {row.unit}</td><td className="px-5 py-3.5 text-right tabular-nums text-slate-600">{row.minimum} {row.unit}</td>
+                <td className="px-5 py-3.5"><div className="flex flex-wrap gap-x-3 gap-y-1">{row.franchises.map((entry) => <span key={entry.id} className="whitespace-nowrap text-xs text-slate-600">{entry.name}: <b className="text-slate-800">{entry.quantity} {row.unit}</b><button type="button" onClick={() => setEditingStock(stock.find((item) => item.id === entry.inventoryId) ?? null)} className="ml-1 rounded p-1 text-emerald-800 hover:bg-emerald-50" aria-label={`Editar ${row.item} em ${entry.name}`}><Pencil className="h-3 w-3" /></button></span>)}</div></td>
+              </tr>)}{filteredAggregatedStock.length === 0 && <EmptyRow columns={6} message="Nenhum item corresponde aos filtros selecionados." />}</tbody>
+            </table></div>
+          ) : filteredAggregatedStock.length ? (
             <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5">
-              {aggregatedStock.map((row) => {
+              {filteredAggregatedStock.map((row) => {
                 const image = getStockItemImage(row.item);
                 return <article key={row.key} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
                   <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#f4f6f2]">
@@ -391,29 +433,26 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
 
       {section === 'PATRIMONIO' && <>
         <section data-st="card" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div><h2 className="text-lg font-extrabold text-slate-900">Catálogo geral do grupo</h2><p className="mt-1 text-sm text-slate-500">Cadastre cada descrição uma vez. Os saldos começam zerados e são preenchidos dentro de cada franquia; o total do grupo é a soma desses saldos.</p></div>
-            {isAdmin && <button type="button" onClick={() => setShowImport(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Upload className="h-4 w-4" />Importar catálogo</button>}
-          </div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-100 p-5"><div><h2 className="text-lg font-extrabold text-slate-900">Catálogo geral do grupo</h2><p className="mt-1 text-sm text-slate-500">Cadastre cada descrição uma vez. Os saldos começam zerados e são preenchidos dentro de cada franquia; o total do grupo é a soma desses saldos.</p></div></div>
+          {directoryView === 'table' ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-5 py-3 font-bold">Item</th><th className="px-5 py-3 font-bold">Categoria</th><th className="px-5 py-3 font-bold">Áreas</th><th className="px-5 py-3 text-right font-bold">Saldo geral</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">{loading ? <LoadingRow columns={4} /> : catalog.filter((item) => `${item.item} ${item.category}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).map((item) => {
+            <tbody className="divide-y divide-slate-100">{loading ? <LoadingRow columns={4} /> : filteredCatalog.map((item) => {
               const itemRows = stock.filter((row) => row.catalogItemId === item.id && (isGroupView || row.franchiseId === franchiseFilter));
               const quantity = itemRows.reduce((sum, row) => sum + row.quantityAvailable, 0);
               return <tr key={item.id} className="hover:bg-slate-50/70"><td className="px-5 py-3.5"><p className="font-bold text-slate-900">{item.item}{item.size ? ` · ${item.size}` : ''}</p><p className="mt-0.5 text-xs text-slate-500">Unidade: {item.unit}</p></td><td className="px-5 py-3.5 text-slate-600">{categoryName[item.category]}</td><td className="px-5 py-3.5 text-slate-600">{[item.trackArmario && 'Armário', item.trackOficina && 'Oficina', item.trackMaquinas && 'Máquinas'].filter(Boolean).join(' · ')}</td><td className="px-5 py-3.5 text-right font-extrabold tabular-nums text-slate-900">{quantity} {item.unit}</td></tr>;
-            })}{!loading && catalog.length === 0 && <EmptyRow columns={4} message="O catálogo está vazio. Importe uma planilha com nome, categoria e áreas de uso." />}</tbody>
-          </table></div>
+            })}{!loading && filteredCatalog.length === 0 && <EmptyRow columns={4} message={catalog.length ? 'Nenhum item corresponde aos filtros selecionados.' : 'O catálogo está vazio. Importe uma planilha com nome, categoria e áreas de uso.'} />}</tbody>
+          </table></div> : <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5">{loading ? Array.from({ length: 4 }, (_, index) => <div key={index} className="h-44 animate-pulse rounded-2xl bg-slate-100" />) : filteredCatalog.map((item) => {
+            const quantity = stock.filter((row) => row.catalogItemId === item.id && (isGroupView || row.franchiseId === franchiseFilter)).reduce((sum, row) => sum + row.quantityAvailable, 0);
+            return <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><Package className="h-5 w-5" /></span><p className="mt-4 text-[11px] font-bold uppercase tracking-wider text-emerald-800">{categoryName[item.category]}</p><h3 className="mt-1 font-extrabold text-slate-900">{item.item}{item.size ? ` · ${item.size}` : ''}</h3><p className="mt-1 text-xs text-slate-500">{[item.trackArmario && 'Armário', item.trackOficina && 'Oficina', item.trackMaquinas && 'Máquinas'].filter(Boolean).join(' · ')}</p><div className="mt-4 border-t border-slate-100 pt-3"><span className="text-xs text-slate-500">Saldo geral</span><p className="text-xl font-black tabular-nums text-slate-900">{quantity} {item.unit}</p></div></article>;
+          })}{!loading && filteredCatalog.length === 0 && <div className="col-span-full p-10 text-center text-sm text-slate-500">{catalog.length ? 'Nenhum item corresponde aos filtros selecionados.' : 'O catálogo está vazio. Importe uma planilha para começar.'}</div>}</div>}
           <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">Para preencher ou corrigir quantidades, abra Máquinas, Armário ou Oficina e selecione a franquia no topo.</p>
         </section>
         <section data-st="card" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div><h2 className="text-lg font-extrabold text-slate-900">Bens individuais</h2><p className="mt-1 text-sm text-slate-500">Use para itens que precisam de responsável, etiqueta ou número de série. Os saldos por franquia ficam no catálogo geral acima.</p></div>
-            <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setEditingAsset(null); setShowAssetForm(true); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Cadastrar bem</button></div>
-          </div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-100 p-5"><div><h2 className="text-lg font-extrabold text-slate-900">Bens individuais</h2><p className="mt-1 text-sm text-slate-500">Use para itens que precisam de responsável, etiqueta ou número de série. Os saldos por franquia ficam no catálogo geral acima.</p></div></div>
+          {directoryView === 'table' ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-slate-50 text-xs text-slate-500"><tr><th className="px-5 py-3 font-bold">Bem</th><th className="px-5 py-3 font-bold">Identificação</th><th className="px-5 py-3 font-bold">Franquia e local</th><th className="px-5 py-3 font-bold">Responsável</th><th className="px-5 py-3 font-bold">Situação</th><th className="px-5 py-3" /></tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? <LoadingRow columns={6} /> : scopedAssets.map((asset) => <tr key={asset.id} className="hover:bg-slate-50/70">
+              {loading ? <LoadingRow columns={6} /> : filteredAssets.map((asset) => <tr key={asset.id} className="hover:bg-slate-50/70">
                 <td className="px-5 py-3.5"><p className="font-bold text-slate-900">{asset.name}</p><p className="mt-0.5 text-xs text-slate-500">{asset.category}</p></td>
                 <td className="px-5 py-3.5 text-slate-600">{asset.assetTag || asset.serialNumber || '—'}</td>
                 <td className="px-5 py-3.5 text-slate-600">{franchises.find((franchise) => franchise.id === asset.franchiseId)?.name ?? '—'}{asset.location ? ` · ${asset.location}` : ''}</td>
@@ -421,9 +460,9 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
                 <td className="px-5 py-3.5"><StatusPill label={assetStatusName[asset.status]} /></td>
                 <td className="px-5 py-3.5 text-right"><button type="button" onClick={() => { setEditingAsset(asset); setShowAssetForm(true); }} className="rounded-lg px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50">Editar</button></td>
               </tr>)}
-              {!loading && scopedAssets.length === 0 && <EmptyRow columns={6} message="Nenhum bem cadastrado nesta unidade." />}
+              {!loading && filteredAssets.length === 0 && <EmptyRow columns={6} message="Nenhum bem corresponde aos filtros selecionados." />}
             </tbody>
-          </table></div>
+          </table></div> : <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 sm:p-5">{loading ? Array.from({ length: 4 }, (_, index) => <div key={index} className="h-44 animate-pulse rounded-2xl bg-slate-100" />) : filteredAssets.map((asset) => <article key={asset.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-start justify-between gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><Laptop className="h-5 w-5" /></span><StatusPill label={assetStatusName[asset.status]} /></div><p className="mt-4 text-[11px] font-bold uppercase tracking-wider text-emerald-800">{asset.category}</p><h3 className="mt-1 font-extrabold text-slate-900">{asset.name}</h3><p className="mt-1 text-xs text-slate-500">{asset.assetTag || asset.serialNumber || 'Sem etiqueta'}</p><p className="mt-3 text-sm text-slate-600">{franchises.find((franchise) => franchise.id === asset.franchiseId)?.name ?? '—'}{asset.location ? ` · ${asset.location}` : ''}</p><div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><span className="truncate text-xs text-slate-500">{agents.find((agent) => agent.id === asset.assignedTo)?.name ?? 'Sem responsável'}</span><button type="button" onClick={() => { setEditingAsset(asset); setShowAssetForm(true); }} className="rounded-lg px-3 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50">Editar</button></div></article>)}{!loading && filteredAssets.length === 0 && <div className="col-span-full p-10 text-center text-sm text-slate-500">Nenhum bem corresponde aos filtros selecionados.</div>}</div>}
         </section>
         <AssetMovementHistory movements={scopedAssetMovements} assets={assets} franchises={franchises} loading={loading} />
       </>}
