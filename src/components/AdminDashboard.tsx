@@ -907,7 +907,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             return <>
               <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(300px,.72fr)]">
                 <div className="space-y-5">
-                  <div className="flex min-h-40 items-center gap-4 rounded-[28px] bg-emerald-950 px-6 py-8 shadow-[0_18px_44px_rgba(0,40,20,.18)] sm:min-h-44 sm:py-9">
+                  <div data-st="hero" className="flex min-h-40 items-center gap-4 rounded-[28px] bg-emerald-950 px-6 py-8 shadow-[0_18px_44px_rgba(0,40,20,.18)] sm:min-h-44 sm:py-9">
                     <button type="button" aria-label="Voltar para agentes" onClick={() => { setSelectedAgent(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-white/20 bg-white/10 text-white shadow-sm backdrop-blur-xl transition hover:bg-white/15"><ArrowLeft className="h-5 w-5" /></button>
                     <div className="min-w-0 flex-1"><p className="text-xs font-bold uppercase tracking-[0.14em] text-lime-300">Equipe · {agent.franchiseName || relatedFranchise?.name || 'Hermes'}</p><h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Informações do agente</h1><p className="mt-1 text-sm text-emerald-100/80">Dados pessoais, rotina e itens sob responsabilidade.</p></div>
                   </div>

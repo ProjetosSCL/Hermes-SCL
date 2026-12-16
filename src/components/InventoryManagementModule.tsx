@@ -275,7 +275,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
 
   return (
     <div className="space-y-5 pb-10">
-      <section className="relative overflow-hidden rounded-[28px] bg-[#123b2e] px-5 py-6 text-white shadow-xl shadow-emerald-950/10 sm:px-8 sm:py-8">
+      <section data-st="hero" className="relative overflow-hidden rounded-[28px] bg-[#123b2e] px-5 py-6 text-white shadow-xl shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -right-1 -top-11 h-48 w-48 rounded-full border border-white/10" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -317,13 +317,13 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
       {notice && <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900"><span className="flex items-center gap-2"><Check className="h-4 w-4" />{notice}</span><button type="button" aria-label="Fechar aviso" onClick={() => setNotice('')}><X className="h-4 w-4" /></button></div>}
       {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"><span className="flex items-start gap-2"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{error}</span><button type="button" onClick={() => void reload()} className="min-h-9 rounded-lg border border-amber-300 px-3 text-xs font-bold text-amber-950 hover:bg-amber-100">Tentar novamente</button></div>}
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section aria-label="Resumo do estoque" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <SummaryCard label={section === 'MAQUINAS' ? 'Máquinas na unidade' : section === 'PATRIMONIO' ? 'Bens cadastrados' : 'Saldos por franquia'} value={loading ? '—' : section === 'MAQUINAS' ? totalMachineCount : section === 'PATRIMONIO' ? scopedAssets.length : stockCount} note={groupLabel} icon={section === 'OFICINA' ? Wrench : section === 'PATRIMONIO' ? Laptop : Package} />
         <SummaryCard label={section === 'PATRIMONIO' ? 'Em uso' : 'Franquias com saldo'} value={loading ? '—' : section === 'PATRIMONIO' ? inUseAssets : new Set(scopedStock.filter((row) => row.quantityAvailable > 0).map((row) => row.franchiseId)).size} note={isGroupView ? 'Visão consolidada' : 'Unidade selecionada'} icon={section === 'PATRIMONIO' ? Smartphone : Building2} />
         <SummaryCard label={section === 'MAQUINAS' ? 'Em manutenção' : section === 'PATRIMONIO' ? 'Em manutenção' : 'Abaixo do mínimo'} value={loading ? '—' : section === 'MAQUINAS' ? scopedMachines.filter((machine) => machine.status === 'MANUTENCAO').length : section === 'PATRIMONIO' ? scopedAssets.filter((asset) => asset.status === 'MANUTENCAO').length : lowStockCount} note={section === 'MAQUINAS' ? 'Máquinas POS' : 'Por item e franquia'} icon={section === 'MAQUINAS' || section === 'PATRIMONIO' ? Wrench : CircleAlert} />
       </section>
 
-      {section === 'MAQUINAS' && <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {section === 'MAQUINAS' && <section data-st="card" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div><h2 className="text-lg font-extrabold text-slate-900">Máquinas POS</h2><p className="mt-1 text-sm text-slate-500">Controle por número de série e custódia. O total do grupo mostra a franquia de cada máquina.</p></div>
           {isAdmin && <button type="button" onClick={onOpenMachineList} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50"><ClipboardList className="h-4 w-4" />Abrir custódias</button>}
@@ -345,7 +345,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
       </section>}
 
       {(section === 'ARMARIO' || section === 'OFICINA' || section === 'MAQUINAS') && <>
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section data-st="card" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="text-lg font-extrabold text-slate-900">{section === 'ARMARIO' ? 'Armário da franquia' : section === 'OFICINA' ? 'Oficina da franquia' : 'Estoque de máquinas'}</h2><p className="mt-1 text-sm text-slate-500">{isGroupView ? 'Saldos somados do grupo, com a posição de cada franquia disponível em cada item.' : `Saldo e movimentações de ${section === 'ARMARIO' ? 'Armário' : section === 'OFICINA' ? 'Oficina' : 'Máquinas'} de ${groupLabel}.`}</p></div>
             <div className="flex flex-wrap gap-2">{isAdmin && <button type="button" onClick={() => setShowImport(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50"><Upload className="h-4 w-4" />Importar catálogo</button>}<button type="button" onClick={() => setShowStockForm(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Registrar movimentação</button></div>
@@ -390,7 +390,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
       </>}
 
       {section === 'PATRIMONIO' && <>
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section data-st="card" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="text-lg font-extrabold text-slate-900">Catálogo geral do grupo</h2><p className="mt-1 text-sm text-slate-500">Cadastre cada descrição uma vez. Os saldos começam zerados e são preenchidos dentro de cada franquia; o total do grupo é a soma desses saldos.</p></div>
             {isAdmin && <button type="button" onClick={() => setShowImport(true)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Upload className="h-4 w-4" />Importar catálogo</button>}
@@ -405,7 +405,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
           </table></div>
           <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">Para preencher ou corrigir quantidades, abra Máquinas, Armário ou Oficina e selecione a franquia no topo.</p>
         </section>
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section data-st="card" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="text-lg font-extrabold text-slate-900">Bens individuais</h2><p className="mt-1 text-sm text-slate-500">Use para itens que precisam de responsável, etiqueta ou número de série. Os saldos por franquia ficam no catálogo geral acima.</p></div>
             <div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setEditingAsset(null); setShowAssetForm(true); }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800"><Plus className="h-4 w-4" />Cadastrar bem</button></div>
@@ -472,7 +472,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
 };
 
 const SummaryCard: React.FC<{ label: string; value: number | string; note: string; icon: React.ElementType }> = ({ label, value, note, icon: Icon }) => (
-  <article className="flex items-start justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <article data-st="card" className="flex items-start justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
     <div><p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-1 text-3xl font-black tabular-nums tracking-tight text-slate-900">{value}</p><p className="mt-1 text-xs text-slate-500">{note}</p></div>
     <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><Icon className="h-5 w-5" /></span>
   </article>

@@ -1,7 +1,7 @@
 /* ===========================================================================
    TEMA VIDRO (claro): vale com  <html data-theme="stone" data-mode="vidro">.
-   Camada por cima do Stone: fundo em degradê suave, cartões de vidro translúcido, navegação central
-   em pílula (visão ativa em preto), botões de ação em círculos, cartões em carvão só para destaque.
+   Camada por cima do Stone: fundo em degradê suave, cartões claros, navegação central
+   em pílula (visão ativa em verde), botões de ação em círculos e heróis em verde escuro.
    Acento: verde Stone (a marca do Hermes). Regras de cor geradas por tools/gerar-tema-vidro.py.
    =========================================================================== */
 
@@ -9,9 +9,11 @@
   color-scheme: light;
   --v-ink: #00461E;
   --v-charcoal: #1E281E;
-  --v-glass: rgba(255,255,255,.64);
-  --v-glass-line: rgba(255,255,255,.82);
-  --v-shadow: 0 10px 34px rgba(34,46,40,.08);
+  --v-hero: #003317;
+  --v-glass: #FFFFFF;
+  --v-glass-line: rgba(0,51,23,.13);
+  --v-shadow: 0 10px 28px rgba(0,51,23,.08);
+  --v-card-radius: 24px;
   --color-slate-50:#F5FFF5; --color-slate-100:#ECF1EB; --color-slate-200:#C8D2C8; --color-slate-300:#96A096;
   --color-slate-400:#647064; --color-slate-500:#505A50; --color-slate-600:#3C463C; --color-slate-700:#2B332B;
   --color-slate-800:#1E281E; --color-slate-900:#1E281E; --color-slate-950:#141B14;
@@ -40,19 +42,14 @@
 }
 :root[data-theme="stone"][data-mode="vidro"] .min-h-screen.bg-slate-50, :root[data-theme="stone"][data-mode="vidro"] .min-h-screen.bg-slate-100 { background-color: transparent; }
 
-/* ---------- Superfícies de vidro ---------- */
+/* ---------- Superfícies compartilhadas ---------- */
 :root[data-theme="stone"][data-mode="vidro"] .bg-white { background-color: var(--v-glass); }
 :root[data-theme="stone"][data-mode="vidro"] .hm-admin-form-modal { background-color:#F8FAF7 !important; opacity:1; -webkit-backdrop-filter:none; backdrop-filter:none; }
 :root[data-theme="stone"][data-mode="vidro"] .hm-admin-form-modal .bg-slate-50 { background-color:#F1F5F0; }
-:root[data-theme="stone"][data-mode="vidro"] [class~="bg-white/90"], :root[data-theme="stone"][data-mode="vidro"] [class~="bg-white/95"] { background-color: rgba(255,255,255,.78); }
+:root[data-theme="stone"][data-mode="vidro"] [class~="bg-white/90"], :root[data-theme="stone"][data-mode="vidro"] [class~="bg-white/95"] { background-color: var(--v-glass); }
 :root[data-theme="stone"][data-mode="vidro"] .bg-white[class*="border-slate-"] { border-color: var(--v-glass-line); }
 :root[data-theme="stone"][data-mode="vidro"] .shadow-sm { box-shadow: var(--v-shadow); }
 :root[data-theme="stone"][data-mode="vidro"] .shadow-md, :root[data-theme="stone"][data-mode="vidro"] .shadow-lg, :root[data-theme="stone"][data-mode="vidro"] .shadow-xl { box-shadow: 0 18px 44px rgba(34,46,40,.14); }
-@media (min-width: 768px) {
-  :root[data-theme="stone"][data-mode="vidro"] .bg-white.rounded-2xl, :root[data-theme="stone"][data-mode="vidro"] .bg-white.rounded-3xl, :root[data-theme="stone"][data-mode="vidro"] [data-st="card"] {
-    -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
-  }
-}
 :root[data-theme="stone"][data-mode="vidro"] [role="dialog"].bg-white { background-color: rgba(255,255,255,.93); }
 
 /* ---------- Tipografia: títulos em peso médio, mais apertados ---------- */
@@ -92,13 +89,20 @@
 }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="perf-nav"] { background-color: var(--v-glass); }
 
-/* ---------- Cartões, destaque em carvão ---------- */
-:root[data-theme="stone"][data-mode="vidro"] [data-st="card"] { background-color: var(--v-glass); border: 1px solid var(--v-glass-line); box-shadow: var(--v-shadow); }
+/* ---------- Cartões claros e destaque verde da marca ---------- */
+:root[data-theme="stone"][data-mode="vidro"] [data-st="card"],
+:root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-card"],
+:root[data-theme="stone"][data-mode="vidro"] [data-st="agent-card"],
+:root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-table"] {
+  background-color: var(--v-glass); border: 1px solid var(--v-glass-line); box-shadow: var(--v-shadow);
+}
 :root[data-theme="stone"][data-mode="vidro"] [data-st="card"]:not(.border-emerald-200) { border-color: var(--v-glass-line); }
-:root[data-theme="stone"][data-mode="vidro"] [data-st="hero"] { background: var(--v-charcoal); border: 0; box-shadow: 0 18px 44px rgba(34,46,40,.22); }
+:root[data-theme="stone"][data-mode="vidro"] [data-st="hero"],
+:root[data-theme="stone"][data-mode="vidro"] [data-st="overview-row"] { background: var(--v-hero); border: 0; box-shadow: 0 18px 44px rgba(0,51,23,.18); }
+:root[data-theme="stone"][data-mode="vidro"] [data-st="hero"]:not([class*="rounded-"]) { border-radius: 28px; }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="hero"] button.bg-emerald-500 { background-color: #00D700; color: #1E281E; }
-:root[data-theme="stone"][data-mode="vidro"] .bg-emerald-800, :root[data-theme="stone"][data-mode="vidro"] .bg-emerald-900 { background-color: var(--v-charcoal); }
-:root[data-theme="stone"][data-mode="vidro"] .bg-emerald-800 { box-shadow: 0 18px 44px rgba(34,46,40,.2); }
+:root[data-theme="stone"][data-mode="vidro"] .bg-emerald-800, :root[data-theme="stone"][data-mode="vidro"] .bg-emerald-900 { background-color: var(--v-hero); }
+:root[data-theme="stone"][data-mode="vidro"] .bg-emerald-800 { box-shadow: 0 18px 44px rgba(0,51,23,.18); }
 :root[data-theme="stone"][data-mode="vidro"] .bg-emerald-500.text-white, :root[data-theme="stone"][data-mode="vidro"] .bg-emerald-400.text-white { color: #1E281E; }
 /* Medalhas douradas: número escuro */
 :root[data-theme="stone"][data-mode="vidro"] .bg-amber-300.text-white, :root[data-theme="stone"][data-mode="vidro"] .bg-amber-400.text-white, :root[data-theme="stone"][data-mode="vidro"] .bg-amber-500.text-white { color: #3B2600; }
@@ -141,7 +145,7 @@
 :root[data-theme="stone"][data-mode="vidro"] [data-st="metric"][data-accent="primary"] { background:transparent; }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="metric"]:hover { box-shadow:none; transform:translateY(-3px); }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="admin-toolbar"] { border:0; border-radius:0; padding:0; background:transparent; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
-:root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-grid"] > [data-st="franchise-card"] { min-height:360px; border-radius:26px; background:rgba(255,255,255,.58); border-color:rgba(255,255,255,.85); box-shadow:0 12px 34px rgba(30,40,30,.075); -webkit-backdrop-filter:blur(20px) saturate(145%); backdrop-filter:blur(20px) saturate(145%); transition:transform .38s cubic-bezier(.22,1,.36,1), box-shadow .38s cubic-bezier(.22,1,.36,1), border-color .28s ease, background .28s ease; }
+:root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-grid"] > [data-st="franchise-card"] { min-height:360px; border-radius:26px; background:var(--v-glass); border-color:var(--v-glass-line); box-shadow:var(--v-shadow); -webkit-backdrop-filter:none; backdrop-filter:none; transition:transform .28s ease, box-shadow .28s ease, border-color .28s ease; }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-grid"] > [data-st="franchise-card"]:hover { transform:translateY(-4px); border-color:rgba(0,125,0,.3); box-shadow:0 22px 48px rgba(30,40,30,.14); }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-avatar"] { background:linear-gradient(145deg,rgba(210,255,125,.78),rgba(255,255,255,.74)); box-shadow:inset 0 1px 0 rgba(255,255,255,.9); }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-grid"] > [data-st="franchise-card"]:nth-child(4n + 2) [data-st="franchise-avatar"] { background:linear-gradient(145deg,rgba(135,255,75,.28),rgba(255,255,255,.82)); }
@@ -151,7 +155,7 @@
 :root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-stats"] > div { border-radius:12px; background:transparent; padding:4px 7px; text-align:left; }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-stats"] > div + div { border-left:1px solid rgba(30,40,30,.12); }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-stats"] > div span:first-child { letter-spacing:.04em; font-weight:500; }
-:root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] [role="tablist"] { padding:5px; border-radius:999px; border-color:var(--v-glass-line); background:rgba(255,255,255,.65); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+:root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] [role="tablist"] { padding:5px; border-radius:999px; border-color:var(--v-glass-line); background:var(--v-glass); -webkit-backdrop-filter:none; backdrop-filter:none; }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] [role="tab"] { transition:background .25s ease, color .25s ease, transform .2s ease; }
 :root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] [role="tab"]:hover { transform:translateY(-1px); }
 @media (min-width: 1600px) { :root[data-theme="stone"][data-mode="vidro"] [data-st="franchise-grid"] { grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; } }
@@ -345,3 +349,27 @@
 :root[data-theme="stone"][data-mode="vidro"] .to-emerald-950{--tw-gradient-to:#00240F}
 :root[data-theme="stone"][data-mode="vidro"] .to-slate-900{--tw-gradient-to:#1E281E}
 :root[data-theme="stone"][data-mode="vidro"] .via-slate-900{--tw-gradient-via:#1E281E}
+
+/* ---------- Padrões aplicados a todos os módulos do workspace ---------- */
+:root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] :is(section,article,aside,div)[class*="rounded-2xl"][class*="bg-white"]:not([role="dialog"]):not([class~="bg-white/5"]):not([class~="bg-white/10"]):not([class~="bg-white/15"]):not([class~="bg-white/20"]):not([class~="bg-white/25"]):not([class~="bg-white/30"]):not([class~="bg-white/35"]):not([class~="bg-white/40"]),
+:root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] :is(section,article,aside,div)[class*="rounded-3xl"][class*="bg-white"]:not([role="dialog"]):not([class~="bg-white/5"]):not([class~="bg-white/10"]):not([class~="bg-white/15"]):not([class~="bg-white/20"]):not([class~="bg-white/25"]):not([class~="bg-white/30"]):not([class~="bg-white/35"]):not([class~="bg-white/40"]),
+:root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] :is(section,article,aside,div)[class*="rounded-["][class*="bg-white"]:not([role="dialog"]):not([class~="bg-white/5"]):not([class~="bg-white/10"]):not([class~="bg-white/15"]):not([class~="bg-white/20"]):not([class~="bg-white/25"]):not([class~="bg-white/30"]):not([class~="bg-white/35"]):not([class~="bg-white/40"]) {
+  background-color: var(--v-glass);
+  border-color: var(--v-glass-line);
+  border-radius: var(--v-card-radius);
+  box-shadow: var(--v-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] [data-st="card"] {
+  background-color: var(--v-glass);
+  border-color: var(--v-glass-line);
+  border-radius: var(--v-card-radius);
+  box-shadow: var(--v-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] :is([data-st="hero"],[data-st="overview-row"]) :is(h1,h2) {
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  line-height: 1.05;
+}

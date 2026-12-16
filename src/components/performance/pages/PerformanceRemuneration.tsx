@@ -1037,7 +1037,7 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
       <Toast toast={toast} onDismiss={dismiss} />
 
       {/* Banner */}
-      <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+      <div data-st="hero" className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
         <div className="max-w-xl">
           <p className="text-[11px] font-extrabold text-emerald-400 flex items-center gap-1.5 uppercase tracking-wide">
             <DollarSign className="w-3.5 h-3.5" /> Hermes Performance • Remuneração Variável

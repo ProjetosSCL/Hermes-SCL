@@ -252,7 +252,7 @@ Parabéns a todo o time de campo pelo comprometimento e excelência nas entregas
   return (
     <div className="space-y-6">
       {/* Top Header Banner with Date Picker & Quick Import */}
-      <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 border border-emerald-800/60 rounded-2xl p-5 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg">
+      <div data-st="hero" className="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 border border-emerald-800/60 rounded-2xl p-5 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg">
         <div>
           <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider mb-1">
             <Zap className="w-4 h-4 text-emerald-400" />

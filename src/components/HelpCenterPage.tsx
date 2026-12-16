@@ -24,7 +24,7 @@ interface HelpCenterPageProps {
   onOpenReminders: () => void;
 }
 
-const quickLinkClass = 'group flex min-h-28 items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600';
+const quickLinkClass = 'group flex min-h-28 items-center gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-sm transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600';
 
 const sclSystems = [
   { name: 'InStock SCL', description: 'Acesse o sistema de estoque InStock.', href: 'https://instock-scl.vercel.app/', Icon: Package, color: 'bg-lime-100 text-emerald-900' },
@@ -48,7 +48,7 @@ export const HelpCenterPage: React.FC<HelpCenterPageProps> = ({
 
   return (
     <section aria-labelledby="help-center-title" className="space-y-7 pb-8">
-      <div className="relative overflow-hidden rounded-[2rem] bg-emerald-950 px-6 py-8 text-white shadow-[0_20px_48px_rgba(0,45,25,.18)] sm:px-9 sm:py-10">
+      <div data-st="hero" className="relative overflow-hidden rounded-[2rem] bg-emerald-950 px-6 py-8 text-white shadow-[0_20px_48px_rgba(0,45,25,.18)] sm:px-9 sm:py-10">
         <div className="pointer-events-none absolute -right-16 -top-28 h-72 w-72 rounded-full bg-lime-300/15 blur-3xl" />
         <div className="relative flex max-w-3xl items-start gap-4">
           <span className="mt-1 grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-lime-300 text-emerald-950">
@@ -130,7 +130,7 @@ export const HelpCenterPage: React.FC<HelpCenterPageProps> = ({
         </div>
       </section>
 
-      <section aria-labelledby="help-guides-title" className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+      <section data-st="card" aria-labelledby="help-guides-title" className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
         <div className="mb-4 flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-emerald-900"><BookOpenCheck className="h-5 w-5" /></span>
           <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-800">Guias rápidos</p><h2 id="help-guides-title" className="mt-0.5 text-lg font-black text-slate-900">Dúvidas comuns</h2></div>
