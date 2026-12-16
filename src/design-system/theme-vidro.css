@@ -32,14 +32,6 @@
     radial-gradient(52rem 34rem at 98% 5%, rgba(0,130,103,.07), transparent 64%),
     linear-gradient(135deg, #96A096 0%, #C8D2C8 38%, #ECF1EB 76%, #F5FFF5 100%);
 }
-:root[data-theme="stone"][data-mode="vidro"] body:has([data-st="admin-dashboard"])::before,
-:root[data-theme="stone"][data-mode="vidro"] body:has([data-st="leader-dashboard"])::before,
-:root[data-theme="stone"][data-mode="vidro"] body:has([data-st="agent-dashboard"])::before {
-  background:
-    radial-gradient(46rem 34rem at 8% 28%, rgba(0,215,0,.055), transparent 72%),
-    radial-gradient(38rem 30rem at 96% 88%, rgba(0,130,103,.05), transparent 72%),
-    #ECF1EB;
-}
 :root[data-theme="stone"][data-mode="vidro"] .min-h-screen.bg-slate-50, :root[data-theme="stone"][data-mode="vidro"] .min-h-screen.bg-slate-100 { background-color: transparent; }
 
 /* ---------- Superfícies compartilhadas ---------- */
@@ -162,6 +154,86 @@
 @media (max-width: 1279px) { :root[data-theme="stone"][data-mode="vidro"] [data-st="workspace"] { width:100%; margin:0 auto; padding:24px 22px 48px; } }
 @media (max-width: 640px) { :root[data-theme="stone"][data-mode="vidro"] [data-st="admin-toolbar"] { border-radius:26px; } :root[data-theme="stone"][data-mode="vidro"] [data-st="metric"] { padding:8px 5px; } }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="stone"][data-mode="vidro"] *, :root[data-theme="stone"][data-mode="vidro"] *::before, :root[data-theme="stone"][data-mode="vidro"] *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+
+/* ---------- Shell compartilhado: fundo e trilhos laterais ---------- */
+:root[data-theme="stone"][data-mode="vidro"] body::before {
+  background:
+    radial-gradient(58rem 38rem at 4% -8%, rgba(0,215,0,.06), transparent 66%),
+    radial-gradient(52rem 34rem at 98% 5%, rgba(0,130,103,.07), transparent 64%),
+    linear-gradient(135deg, #96A096 0%, #C8D2C8 38%, #ECF1EB 76%, #F5FFF5 100%);
+}
+:root[data-theme="stone"][data-mode="vidro"] :is([data-st="admin-dock"],[data-st="leader-dock"],[data-st="agent-dock"],[data-st="perf-nav"],[data-st="inventory-nav"]) {
+  z-index: 40;
+  border: 1px solid var(--v-glass-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(0,51,23,.12);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-theme="stone"][data-mode="vidro"] :is([data-st="admin-dock"],[data-st="leader-dock"],[data-st="agent-dock"]) {
+  width: 64px;
+  padding: 10px 8px;
+  gap: 6px;
+}
+:root[data-theme="stone"][data-mode="vidro"] :is([data-st="admin-dock"],[data-st="leader-dock"],[data-st="agent-dock"]) .hm-dock-button {
+  width: 44px;
+  height: 44px;
+}
+:root[data-theme="stone"][data-mode="vidro"] [data-st="inventory-shell"] > [data-st="inventory-nav"] {
+  gap: 6px;
+  overflow: visible;
+}
+:root[data-theme="stone"][data-mode="vidro"] :is([data-st="perf-nav"],[data-st="inventory-nav"]) button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 999px;
+  background: transparent;
+  color: #505A50;
+  box-shadow: none;
+}
+:root[data-theme="stone"][data-mode="vidro"] :is([data-st="perf-nav"],[data-st="inventory-nav"]) button:hover {
+  background: #ECF1EB;
+  color: var(--v-ink);
+}
+:root[data-theme="stone"][data-mode="vidro"] [data-st="inventory-nav"] button[aria-current="page"],
+:root[data-theme="stone"][data-mode="vidro"] [data-st="perf-nav"] button[data-active="true"] {
+  background: var(--v-ink);
+  color: #fff;
+}
+:root[data-theme="stone"][data-mode="vidro"] :is([data-st="inventory-nav"],[data-st="perf-nav"]) button:focus-visible,
+:root[data-theme="stone"][data-mode="vidro"] :is([data-st="admin-dock"],[data-st="leader-dock"],[data-st="agent-dock"]) button:focus-visible {
+  outline: 2px solid var(--v-ink);
+  outline-offset: 3px;
+}
+@media (min-width: 1280px) {
+  :root[data-theme="stone"][data-mode="vidro"] [data-st="inventory-nav"] {
+    position: fixed;
+    left: 24px;
+    top: 34vh;
+    z-index: 40;
+    display: flex;
+    width: 64px;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 8px;
+  }
+  :root[data-theme="stone"][data-mode="vidro"] [data-st="inventory-nav"] button span { display: none; }
+  :root[data-theme="stone"][data-mode="vidro"] [data-st="inventory-shell"] { padding-left: clamp(96px, 7vw, 136px); }
+  :root[data-theme="stone"][data-mode="vidro"] [data-st="perf-nav"] {
+    position: sticky;
+    top: 96px;
+    width: 64px;
+    padding: 10px 8px;
+  }
+}
+@media (max-width: 1279px) {
+  :root[data-theme="stone"][data-mode="vidro"] [data-st="inventory-nav"] { min-height: 60px; }
+}
 
 /* ---------- Entrada: identidade clara e vidro com a paleta Stone ---------- */
 :root[data-theme="stone"][data-mode="vidro"] .hm-login {

@@ -274,7 +274,7 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
   const groupLabel = isGroupView ? 'Grupo SCL' : selectedFranchise?.name ?? currentUser.franchiseName;
 
   return (
-    <div className="space-y-5 pb-10">
+    <div data-st="inventory-shell" className="space-y-5 pb-10">
       <section data-st="hero" className="relative overflow-hidden rounded-[28px] bg-[#123b2e] px-5 py-6 text-white shadow-xl shadow-emerald-950/10 sm:px-8 sm:py-8">
         <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -right-1 -top-11 h-48 w-48 rounded-full border border-white/10" />
@@ -305,11 +305,11 @@ export const InventoryManagementModule: React.FC<InventoryManagementModuleProps>
         </div>
       </section>
 
-      <nav aria-label="Áreas de estoque e patrimônio" className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+      <nav data-st="inventory-nav" aria-label="Áreas de estoque e patrimônio" className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
         {SECTION_LIST.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" onClick={() => { setSection(id); setSearch(''); }} aria-current={section === id ? 'page' : undefined}
+          <button key={id} type="button" title={label} aria-label={label} onClick={() => { setSection(id); setSearch(''); }} aria-current={section === id ? 'page' : undefined}
             className={`flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-bold transition ${section === id ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}>
-            <Icon className="h-4 w-4" />{label}
+            <Icon className="h-4 w-4" /><span>{label}</span>
           </button>
         ))}
       </nav>
