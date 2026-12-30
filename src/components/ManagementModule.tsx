@@ -1,11 +1,56 @@
 import React, { useState } from 'react';
 import { Upload } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AnginItem, bandOf, decodeCsv, parseAngin, rankFranchises, rankTechnicians } from '../utils/angin';
 
 const TONE = { onTime: 'text-emerald-700', late: 'text-amber-600', severe: 'text-orange-600', fined: 'text-rose-600' };
 
+// Última importação, guardada neste navegador até o próximo relatório.
+const STORAGE_KEY = 'hermes:angin';
+
+interface Saved { items: AnginItem[]; fileName: string; importedAt: string }
+
+const readSaved = (): Saved => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? 'null');
+    if (Array.isArray(saved?.items)) return saved;
+  } catch {
+    // Armazenamento bloqueado ou conteúdo inválido: começa vazio.
+  }
+  return { items: [], fileName: '', importedAt: '' };
+};
+
+const DelayChart = ({ title, data }: { title: string; data: { name: string; late: number; severe: number; fined: number }[] }) => (
+  <section className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-800">
+    <h2 className="font-semibold">{title}</h2>
+    {!data.length ? <p className="mt-2 text-sm">Nenhum equipamento fora do prazo.</p> : (
+      <ResponsiveContainer width="100%" height={90 + data.length * 36}>
+        <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16 }}>
+          <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+          <XAxis type="number" allowDecimals={false} />
+          <YAxis type="category" dataKey="name" width={170} interval={0} tick={{ fontSize: 11 }} />
+          <Tooltip />
+          <Legend />
+          <Bar dataKey="late" name="8–14 dias" stackId="d" fill="#f59e0b" isAnimationActive={false} />
+          <Bar dataKey="severe" name="15–30 dias" stackId="d" fill="#ea580c" isAnimationActive={false} />
+          <Bar dataKey="fined" name="Acima de 30 (multa)" stackId="d" fill="#e11d48" isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+    )}
+  </section>
+);
+
+// "Jose Rivan Teixeira Da Silva" -> "Jose Silva", para caber no eixo.
+const shortName = (name: string) => {
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 2 ? `${parts[0]} ${parts[parts.length - 1]}` : name;
+};
+
+const shortFranchise = (name: string) => name.replace(/ FRANQUIA$/, '');
+
 export const ManagementModule: React.FC = () => {
-  const [items, setItems] = useState<AnginItem[]>([]);
+  const [saved, setSaved] = useState<Saved>(readSaved);
+  const { items, fileName, importedAt } = saved;
   const [error, setError] = useState('');
 
   const load = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -15,8 +60,14 @@ export const ManagementModule: React.FC = () => {
     try {
       const parsed = parseAngin(decodeCsv(await file.arrayBuffer()));
       if (!parsed.length) throw new Error('O arquivo não tem equipamentos.');
-      setItems(parsed);
+      const next = { items: parsed, fileName: file.name, importedAt: new Date().toISOString() };
+      setSaved(next);
       setError('');
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        setError('O relatório foi lido, mas o navegador não permitiu salvá-lo.');
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível ler o arquivo.');
     }
@@ -43,9 +94,22 @@ export const ManagementModule: React.FC = () => {
       </header>
 
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-      {!items.length && <p className={card}>Importe o relatório Angin para ver o ranking. O arquivo é lido apenas neste navegador.</p>}
+      {!items.length && <p className={card}>Importe o relatório Angin para ver o ranking. Ele fica salvo neste navegador até a próxima importação.</p>}
 
       {items.length > 0 && <>
+        <p className="text-sm text-slate-600">{fileName} · importado em {new Date(importedAt).toLocaleString('pt-BR')}</p>
+        <div className="grid gap-4 xl:grid-cols-2">
+          <DelayChart
+            title="Franquias com mais equipamentos fora do prazo"
+            data={ranking.filter((r) => r.total > r.onTime).sort((a, b) => (b.total - b.onTime) - (a.total - a.onTime))
+              .map((r) => ({ name: shortFranchise(r.franchise), late: r.late, severe: r.severe, fined: r.fined }))}
+          />
+          <DelayChart
+            title="Técnicos com mais equipamentos fora do prazo"
+            data={technicians.filter((r) => r.overdue > 0)
+              .map((r) => ({ name: shortName(r.technician), late: r.late, severe: r.severe, fined: r.fined }))}
+          />
+        </div>
         <section className={card}>
           <h2 className="font-semibold">Ranking das franquias</h2>
           <table className={table}>

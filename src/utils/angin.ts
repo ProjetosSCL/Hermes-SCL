@@ -65,18 +65,19 @@ export const rankFranchises = (items: AnginItem[]): AnginRanking[] => {
     .sort((a, b) => b.score - a.score || a.fined - b.fined || a.severe - b.severe || a.maxDays - b.maxDays);
 };
 
-export interface TechnicianRanking { technician: string; franchise: string; total: number; overdue: number; fined: number; maxDays: number; avgDays: number }
+export interface TechnicianRanking { technician: string; franchise: string; total: number; overdue: number; late: number; severe: number; fined: number; maxDays: number; avgDays: number }
 
 export const rankTechnicians = (items: AnginItem[]): TechnicianRanking[] => {
   const map = new Map<string, TechnicianRanking>();
   for (const item of items) {
     if (!item.technician.trim()) continue;
     const key = `${item.technician}|${item.franchise}`;
-    const r = map.get(key) ?? { technician: item.technician, franchise: item.franchise, total: 0, overdue: 0, fined: 0, maxDays: 0, avgDays: 0 };
+    const r = map.get(key) ?? { technician: item.technician, franchise: item.franchise, total: 0, overdue: 0, late: 0, severe: 0, fined: 0, maxDays: 0, avgDays: 0 };
     r.avgDays = (r.avgDays * r.total + item.days) / (r.total + 1);
     r.total++;
     if (item.days > 7) r.overdue++;
-    if (item.days > 30) r.fined++;
+    const band = bandOf(item.days);
+    if (band !== 'onTime') r[band]++;
     r.maxDays = Math.max(r.maxDays, item.days);
     map.set(key, r);
   }
