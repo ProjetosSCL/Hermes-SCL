@@ -4,6 +4,7 @@
  */
 
 import React, { lazy, Suspense, useState, useEffect } from 'react';
+import { ManagementModule } from './components/ManagementModule';
 import { Header } from './components/Header';
 import { AgentJourneyCard } from './components/AgentJourneyCard';
 import { AgentDashboardChrome } from './components/AgentDashboardChrome';
@@ -55,7 +56,7 @@ export default function App() {
   const [isDataLoading, setIsDataLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [viewMode, setViewMode] = useState<'AGENTE' | 'LIDER' | 'ADMIN' | 'INVENTARIO' | 'PERFORMANCE'>('AGENTE');
+  const [viewMode, setViewMode] = useState<'AGENTE' | 'LIDER' | 'ADMIN' | 'GESTAO' | 'INVENTARIO' | 'PERFORMANCE'>('AGENTE');
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
   const [franchises, setFranchises] = useState<Franchise[]>([]);
@@ -76,8 +77,8 @@ export default function App() {
 
     try {
       const savedView = window.sessionStorage.getItem(`hermes:view:${profile.id}`);
-      if (savedView && ['ADMIN', 'INVENTARIO', 'PERFORMANCE'].includes(savedView)) {
-        return savedView as 'ADMIN' | 'INVENTARIO' | 'PERFORMANCE';
+      if (savedView && ['ADMIN', 'GESTAO', 'INVENTARIO', 'PERFORMANCE'].includes(savedView)) {
+        return savedView as 'ADMIN' | 'GESTAO' | 'INVENTARIO' | 'PERFORMANCE';
       }
     } catch {
       // O navegador pode bloquear sessionStorage; nesse caso usamos a tela padrão.
@@ -546,6 +547,16 @@ export default function App() {
                 onActiveUtilityChange={setAdminUtility}
               />
             </Suspense>
+          </motion.div>
+        ) : viewMode === 'GESTAO' && currentUser.role === 'ADMIN' ? (
+          <motion.div
+            key="gestao"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <ManagementModule />
           </motion.div>
         ) : viewMode === 'INVENTARIO' ? (
           <motion.div

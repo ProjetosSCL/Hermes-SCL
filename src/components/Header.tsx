@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { UserAgent } from '../types';
-import {
+import { Briefcase,
   ShieldCheck, Code2, LayoutDashboard, Smartphone, Building2, Crown, LogOut, BarChart3, Menu, X, Check, Bell, Inbox, Settings, ChevronLeft, Sun, Moon, Package, CircleHelp,
 } from 'lucide-react';
 import { DeliveryLogo } from './DeliveryLogo';
 import { definirTema, temaAtual, type Tema } from '../design-system/themeControls';
 
-type ViewMode = 'AGENTE' | 'LIDER' | 'ADMIN' | 'INVENTARIO' | 'PERFORMANCE';
+type ViewMode = 'AGENTE' | 'LIDER' | 'ADMIN' | 'GESTAO' | 'INVENTARIO' | 'PERFORMANCE';
 
 interface HeaderProps {
   currentUser: UserAgent;
@@ -26,6 +26,7 @@ const VIEWS: { mode: ViewMode; short: string; label: string; title: string; Icon
   { mode: 'AGENTE', short: 'Agente', label: 'Agente em campo', title: 'Modo Agente em Campo', Icon: Smartphone },
   { mode: 'LIDER', short: 'Líder', label: 'Líder de franquia', title: 'Modo Líder de Franquia', Icon: LayoutDashboard },
   { mode: 'ADMIN', short: 'Admin', label: 'Administrador', title: 'Acesso de Administrador', Icon: Crown },
+  { mode: 'GESTAO', short: 'Gestão', label: 'Gestão', title: 'Gestão de franquias', Icon: Briefcase },
   { mode: 'INVENTARIO', short: 'Estoque', label: 'Estoque e patrimônio', title: 'Estoque e patrimônio', Icon: Package },
   { mode: 'PERFORMANCE', short: 'Performance Operacional', label: 'Performance operacional', title: 'HERMES Performance Operacional', Icon: BarChart3, highlight: true },
 ];
@@ -47,7 +48,8 @@ export const Header: React.FC<HeaderProps> = ({
   onLogout,
 }) => {
   const canAccessInventory = currentUser.role === 'ADMIN' || currentUser.role === 'LIDER_FRANQUIA';
-  const availableViews = VIEWS.filter(({ mode }) => mode !== 'INVENTARIO' || canAccessInventory);
+  const availableViews = VIEWS.filter(({ mode }) =>
+    (mode !== 'INVENTARIO' || canAccessInventory) && (mode !== 'GESTAO' || currentUser.role === 'ADMIN'));
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profilePage, setProfilePage] = useState<'menu' | 'settings'>('menu');
