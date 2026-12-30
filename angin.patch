@@ -1,0 +1,165 @@
+diff --git a/src/components/ManagementModule.tsx b/src/components/ManagementModule.tsx
+index be11bc9..acbe951 100644
+--- a/src/components/ManagementModule.tsx
++++ b/src/components/ManagementModule.tsx
+@@ -1,10 +1,78 @@
+-import React from 'react';
+-import { Briefcase } from 'lucide-react';
+-
+-export const ManagementModule: React.FC = () => (
+-  <section className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
+-    <Briefcase className="mx-auto h-8 w-8 text-emerald-700" aria-hidden="true" />
+-    <h1 className="mt-4 text-xl font-semibold text-slate-900">Gestão</h1>
+-    <p className="mt-2 text-sm text-slate-600">Os indicadores gerais das franquias aparecerão aqui.</p>
+-  </section>
+-);
++import React, { useState } from 'react';
++import { Upload } from 'lucide-react';
++import { AnginItem, bandOf, decodeCsv, parseAngin, rankFranchises } from '../utils/angin';
++
++const TONE = { onTime: 'text-emerald-700', late: 'text-amber-600', severe: 'text-orange-600', fined: 'text-rose-600' };
++
++export const ManagementModule: React.FC = () => {
++  const [items, setItems] = useState<AnginItem[]>([]);
++  const [error, setError] = useState('');
++
++  const load = async (event: React.ChangeEvent<HTMLInputElement>) => {
++    const file = event.target.files?.[0];
++    event.target.value = '';
++    if (!file) return;
++    try {
++      const parsed = parseAngin(decodeCsv(await file.arrayBuffer()));
++      if (!parsed.length) throw new Error('O arquivo não tem equipamentos.');
++      setItems(parsed);
++      setError('');
++    } catch (e) {
++      setError(e instanceof Error ? e.message : 'Não foi possível ler o arquivo.');
++    }
++  };
++
++  const ranking = rankFranchises(items);
++  const overdue = items.filter((i) => i.days > 7).sort((a, b) => b.days - a.days);
++  const table = 'w-full whitespace-nowrap text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2';
++  const card = 'overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 text-slate-800';
++
++  return (
++    <div className="space-y-4">
++      <header className="flex flex-wrap items-center justify-between gap-3">
++        <div>
++          <h1 className="text-xl font-semibold text-slate-900">Gestão · Angin</h1>
++          <p className="text-sm text-slate-600">Equipamentos retirados. Prazo: 7 dias por situação de estoque.</p>
++        </div>
++        <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">
++          <Upload className="h-4 w-4" aria-hidden="true" /> Importar CSV
++          <input type="file" accept=".csv" onChange={load} className="sr-only" />
++        </label>
++      </header>
++
++      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
++      {!items.length && <p className={card}>Importe o relatório Angin para ver o ranking. O arquivo é lido apenas neste navegador.</p>}
++
++      {items.length > 0 && <>
++        <section className={card}>
++          <h2 className="font-semibold">Ranking das franquias</h2>
++          <table className={table}>
++            <thead><tr><th>#</th><th>Franquia</th><th>No prazo</th><th>Total</th><th>8–14 dias</th><th>15–30 dias</th><th>Acima de 30 (multa)</th><th>Maior prazo</th></tr></thead>
++            <tbody>
++              {ranking.map((r, i) => (
++                <tr key={r.franchise} className="border-t border-slate-200">
++                  <td>{i + 1}</td><td>{r.franchise}</td><td className="font-semibold">{Math.floor(r.score)}%</td><td>{r.total}</td>
++                  <td className={TONE.late}>{r.late}</td><td className={TONE.severe}>{r.severe}</td><td className={TONE.fined}>{r.fined}</td><td>{r.maxDays} dias</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </section>
++
++        <section className={card}>
++          <h2 className="font-semibold">Equipamentos fora do prazo ({overdue.length})</h2>
++          <table className={table}>
++            <thead><tr><th>Dias</th><th>Franquia</th><th>Situação</th><th>Modelo</th><th>Série</th><th>Técnico</th></tr></thead>
++            <tbody>
++              {overdue.map((i) => (
++                <tr key={i.serial} className="border-t border-slate-200">
++                  <td className={`font-semibold ${TONE[bandOf(i.days)]}`}>{i.days}</td><td>{i.franchise}</td><td>{i.status}</td><td>{i.model}</td><td>{i.serial}</td><td>{i.technician || '—'}</td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </section>
++      </>}
++    </div>
++  );
++};
+diff --git a/src/utils/angin.ts b/src/utils/angin.ts
+new file mode 100644
+index 0000000..0490dc9
+--- /dev/null
++++ b/src/utils/angin.ts
+@@ -0,0 +1,66 @@
++// Relatório "Angin": equipamentos retirados por franquia e dias parados na situação de estoque.
++export interface AnginItem { franchise: string; status: string; model: string; serial: string; technician: string; days: number }
++export interface AnginRanking { franchise: string; total: number; onTime: number; late: number; severe: number; fined: number; maxDays: number; score: number }
++
++export const bandOf = (days: number) => (days > 30 ? 'fined' : days >= 15 ? 'severe' : days > 7 ? 'late' : 'onTime');
++
++export const decodeCsv = (buffer: ArrayBuffer) => {
++  try {
++    return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
++  } catch {
++    return new TextDecoder('windows-1252').decode(buffer);
++  }
++};
++
++const parseRows = (text: string) => {
++  const header = text.slice(0, text.indexOf('\n'));
++  const sep = header.split(';').length > header.split(',').length ? ';' : header.includes('\t') ? '\t' : ',';
++  const rows: string[][] = [];
++  let row: string[] = [], cell = '', quoted = false;
++  for (let i = 0; i < text.length; i++) {
++    const c = text[i];
++    if (quoted) {
++      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
++      else if (c === '"') quoted = false;
++      else cell += c;
++    } else if (c === '"') quoted = true;
++    else if (c === sep) { row.push(cell); cell = ''; }
++    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
++    else if (c !== '\r') cell += c;
++  }
++  if (cell || row.length) rows.push([...row, cell]);
++  return rows;
++};
++
++export const parseAngin = (text: string): AnginItem[] => {
++  const [header = [], ...rows] = parseRows(text.replace(/^\uFEFF/, ''));
++  const col = (name: string) => {
++    const i = header.findIndex((h) => h.trim() === name);
++    if (i < 0) throw new Error(`Coluna "${name}" não encontrada no arquivo.`);
++    return i;
++  };
++  const f = col('Prestador de Serviços'), s = col('Situação Estoque'), m = col('Modelo'),
++    n = col('Número de Série'), t = col('Técnico'), d = col('Dias');
++  return rows.filter((r) => r[f]?.trim()).map((r) => {
++    const days = Number(r[d]);
++    if (!r[d]?.trim() || !Number.isFinite(days)) throw new Error('Há linhas com a coluna "Dias" vazia ou inválida.');
++    return {
++      franchise: r[f].trim(), status: r[s], model: r[m], technician: r[t], days,
++      serial: r[n].replace(/^="?|"$/g, ''),
++    };
++  });
++};
++
++export const rankFranchises = (items: AnginItem[]): AnginRanking[] => {
++  const map = new Map<string, AnginRanking>();
++  for (const item of items) {
++    const r = map.get(item.franchise) ?? { franchise: item.franchise, total: 0, onTime: 0, late: 0, severe: 0, fined: 0, maxDays: 0, score: 0 };
++    r.total++;
++    r[bandOf(item.days)]++;
++    r.maxDays = Math.max(r.maxDays, item.days);
++    map.set(item.franchise, r);
++  }
++  return [...map.values()]
++    .map((r) => ({ ...r, score: (r.onTime / r.total) * 100 }))
++    .sort((a, b) => b.score - a.score || a.fined - b.fined || a.severe - b.severe || a.maxDays - b.maxDays);
++};
