@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState } from "react";
+import { createPortal } from "react-dom";
 import { Tooltip } from "../Tooltip";
 import { normalizeName } from "../../utils/workfinityParser";
 import {
@@ -429,53 +430,71 @@ export const HermesPerformanceModule: React.FC = () => {
   ];
 
   return (
-    <div data-st="perf-shell" className="space-y-6">
-      {/* Navegação do módulo: barra horizontal no celular; menu lateral só de ícones no tema Stone (telas largas) */}
+    <div data-st="performance-shell" className="space-y-5 pb-10 xl:pl-[clamp(96px,7vw,136px)]">
+      {/* Navegação lateral flutuante idêntica às demais abas (Admin, Líder, Agente e Gestão) */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <aside
+            data-st="admin-dock"
+            aria-label="Páginas do HERMES Performance"
+            className="fixed left-6 top-1/2 z-30 hidden w-[60px] -translate-y-1/2 flex-col items-center gap-2 rounded-full border border-white/80 bg-white/60 py-3 shadow-[0_18px_48px_rgba(30,40,30,.12)] backdrop-blur-2xl xl:flex"
+          >
+            {subPages.map((page) => {
+              const Icon = page.icon;
+              const isActive = activePage === page.id;
+
+              return (
+                <Tooltip key={page.id} content={page.label}>
+                  <button
+                    type="button"
+                    aria-label={page.label}
+                    aria-current={isActive ? "page" : undefined}
+                    data-active={isActive}
+                    onClick={() => setActivePage(page.id)}
+                    className="hm-dock-button cursor-pointer"
+                  >
+                    <Icon className="h-[19px] w-[19px]" aria-hidden="true" />
+                  </button>
+                </Tooltip>
+              );
+            })}
+          </aside>,
+          document.body,
+        )}
+
+      {/* Navegação horizontal em pílula para telas menores */}
       <nav
-        data-st="perf-nav"
         aria-label="Páginas do HERMES Performance"
-        className="relative z-40 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
+        className="flex gap-1 overflow-x-auto rounded-full border border-slate-200 bg-white p-1.5 shadow-sm xl:hidden"
       >
-        <div className="flex min-w-max items-center gap-1">
-          <div className="mr-1 flex items-center gap-1.5 border-r border-slate-200 py-2 pl-3 pr-4 text-[11px] font-black uppercase tracking-wider text-emerald-700">
-            <Zap className="h-4 w-4" aria-hidden="true" />
-            HERMES Performance
-          </div>
+        {subPages.map((page) => {
+          const Icon = page.icon;
+          const isActive = activePage === page.id;
 
-          {subPages.map((page) => {
-            const Icon = page.icon;
-            const isActive = activePage === page.id;
-
-            return (
-              <Tooltip key={page.id} content={page.label}>
-                <button
-                  type="button"
-                  onClick={() => setActivePage(page.id)}
-                  data-active={isActive}
-                  aria-label={page.label}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                    isActive
-                      ? "bg-emerald-600 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          return (
+            <button
+              key={page.id}
+              type="button"
+              onClick={() => setActivePage(page.id)}
+              aria-current={isActive ? "page" : undefined}
+              className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                isActive ? "bg-emerald-800 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span>{page.label}</span>
+              {page.badge && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase ${
+                    isActive ? "bg-white/20 text-white" : "border border-emerald-200 bg-emerald-50 text-emerald-800"
                   }`}
                 >
-                  <Icon className={`h-4 w-4 ${isActive ? "text-white" : "text-emerald-700"}`} aria-hidden="true" />
-                  <span>{page.label}</span>
-                  {page.badge && (
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase ${
-                        isActive ? "bg-white/20 text-white" : "border border-emerald-200 bg-emerald-50 text-emerald-800"
-                      }`}
-                    >
-                      {page.badge}
-                    </span>
-                  )}
-                </button>
-              </Tooltip>
-            );
-          })}
-        </div>
+                  {page.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </nav>
 
       {/* Render Active Sub-Page */}

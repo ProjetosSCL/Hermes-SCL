@@ -861,9 +861,11 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
   const subTab = (id: Tab, label: string, icon: React.ReactNode) => (
     <button
       key={id}
+      type="button"
       onClick={() => setTab(id)}
-      className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-extrabold transition-colors ${
-        tab === id ? "bg-emerald-500 text-[#1E281E] shadow-sm" : "text-emerald-100 hover:bg-white/10"
+      aria-pressed={tab === id}
+      className={`flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+        tab === id ? "bg-emerald-800 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
       }`}
     >
       {icon}
@@ -1042,25 +1044,27 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
         title="Gestão de Remuneração Variável & Rebate SCL"
         description={`Cálculo proporcional de repasse individual por Angel, com dedução de ${settings?.rebateDeductionPct ?? 10}% do rebate, apuração mensal e regras de logística reversa.`}
         icon={DollarSign}
-        action={
-          <div className="bg-white/10 border border-white/15 rounded-2xl p-1 flex flex-wrap gap-1">
-            {subTab("EXTRATO", "Extrato Individual", <UserCheck className="w-3.5 h-3.5" />)}
-            {subTab("SIMULACAO", "Simulação em Tempo Real", <Calculator className="w-3.5 h-3.5" />)}
-            {subTab("FRANQUIAS", "Franquias & Rebate", <Building2 className="w-3.5 h-3.5" />)}
-            {onIrParaCamisa10 && (
-              <button
-                onClick={onIrParaCamisa10}
-                title="O cadastro e a aprovação das indicações ficam na aba Camisa 10"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[11px] font-extrabold text-emerald-100 hover:bg-white/10"
-              >
-                <Shirt className="w-3.5 h-3.5" />
-                Camisa 10 ↗
-              </button>
-            )}
-            {subTab("REGRAS", "Regras e Metas", <Sliders className="w-3.5 h-3.5" />)}
-          </div>
-        }
       />
+
+      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div role="tablist" aria-label="Seções de remuneração" className="inline-flex min-w-max items-center gap-1 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm">
+          {subTab("EXTRATO", "Extrato Individual", <UserCheck className="w-3.5 h-3.5" />)}
+          {subTab("SIMULACAO", "Simulação em Tempo Real", <Calculator className="w-3.5 h-3.5" />)}
+          {subTab("FRANQUIAS", "Franquias & Rebate", <Building2 className="w-3.5 h-3.5" />)}
+          {onIrParaCamisa10 && (
+            <button
+              type="button"
+              onClick={onIrParaCamisa10}
+              title="O cadastro e a aprovação das indicações ficam na aba Camisa 10"
+              className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Shirt className="w-3.5 h-3.5" />
+              Camisa 10 ↗
+            </button>
+          )}
+          {subTab("REGRAS", "Regras e Metas", <Sliders className="w-3.5 h-3.5" />)}
+        </div>
+      </div>
 
       {/* Barra de seleção: Angel + período */}
       {tab !== "FRANQUIAS" && (
