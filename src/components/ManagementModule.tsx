@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AnginPage } from './management/AnginPage';
+import { ReversePage } from './management/ReversePage';
 import { StockPosPage } from './management/StockPosPage';
 
 const PAGES = ['Angin', 'Estoque POS', 'Reversas', 'Inventário STONE'] as const;
@@ -23,7 +24,7 @@ export const ManagementModule: React.FC = () => {
         ))}
       </nav>
 
-      {page === 'Angin' ? <AnginPage /> : page === 'Estoque POS' ? <StockPosPage /> : (
+      {page === 'Angin' ? <AnginPage /> : page === 'Estoque POS' ? <StockPosPage /> : page === 'Reversas' ? <ReversePage /> : (
         <section className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
           <h1 className="text-xl font-semibold text-slate-900">{page}</h1>
           <p className="mt-2 text-sm text-slate-600">Página em construção.</p>

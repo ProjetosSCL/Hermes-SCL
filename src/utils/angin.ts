@@ -12,7 +12,7 @@ export const decodeCsv = (buffer: ArrayBuffer) => {
   }
 };
 
-const parseRows = (text: string) => {
+export const parseRows = (text: string) => {
   const header = text.slice(0, text.indexOf('\n'));
   const sep = header.split(';').length > header.split(',').length ? ';' : header.includes('\t') ? '\t' : ',';
   const rows: string[][] = [];
