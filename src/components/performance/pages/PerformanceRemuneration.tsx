@@ -918,9 +918,9 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
       <span className="font-mono font-bold text-slate-900">{valor}</span>
     </div>
   );
-  const linhaResumo = (rotulo: string, valor: React.ReactNode, cor = "text-slate-900") => (
+  const linhaResumo = (rotulo: string, valor: React.ReactNode, cor = "text-white") => (
     <div className="flex items-center justify-between text-xs">
-      <span className="text-slate-600">{rotulo}</span>
+      <span className="text-[#C7E8C8]">{rotulo}</span>
       <span className={`font-mono font-bold ${cor}`}>{valor}</span>
     </div>
   );
@@ -1679,34 +1679,35 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                 </div>
 
                 {/* Coluna 3: demonstrativo */}
-                <div data-st="card" className="rounded-3xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
-                  <p className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-emerald-700" /> Demonstrativo Financeiro do Angel
+                <div className="relative overflow-hidden rounded-[28px] bg-[#003317] p-6 text-white space-y-3.5 shadow-[0_18px_44px_rgba(0,51,23,.18)]">
+                  <div className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
+                  <p className="relative text-sm font-extrabold text-[#87FF4B] flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-[#87FF4B]" aria-hidden="true" /> Demonstrativo Financeiro do Angel
                   </p>
-                  <div className="border-t border-slate-100" />
+                  <div className="relative border-t border-white/15" />
                   {selOk ? (
-                    <div className="space-y-1.5">
+                    <div className="relative space-y-2">
                       {linhaResumo("Rebate total da franquia:", brl(selCalc?.rebateTotal ?? 0))}
                       {linhaResumo(`Rebate-bônus (menos ${selCalc?.deductionPct}%):`, brl(selCalc?.rebateBonus ?? 0))}
                       {linhaResumo("OS do Angel / OS da franquia:", `${selCalc?.angelOs} / ${selCalc?.franchiseOs}`)}
-                      <div className="border-t border-slate-100 pt-2" />
+                      <div className="border-t border-white/15 pt-2" />
                     </div>
                   ) : (
-                    <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                    <p className="relative rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs text-[#E8F5E9]">
                       Aguardando os dados do mês para calcular.
                     </p>
                   )}
-                  <div className="space-y-2">
+                  <div className="relative space-y-2">
                     {linhaResumo("Base de Rebate Individual:", brl(selOk ? selCalc?.angelRebate ?? 0 : 0))}
-                    {linhaResumo("Percentual Aplicado:", `x ${pctStr(selOk ? selCalc?.variablePct ?? 0 : 0)}%`, "text-emerald-700")}
+                    {linhaResumo("Percentual Aplicado:", `x ${pctStr(selOk ? selCalc?.variablePct ?? 0 : 0)}%`, "text-[#87FF4B]")}
                     {linhaResumo("Repasse Bruto Variável:", brl(selVariable))}
-                    {linhaResumo("Adicional Camisa 10:", `+ ${brl(selC10.total)}`, "text-amber-700")}
+                    {linhaResumo("Adicional Camisa 10:", `+ ${brl(selC10.total)}`, "text-[#FFE08A]")}
                   </div>
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-end justify-between">
-                    <span className="text-xs font-black uppercase tracking-wide text-emerald-900">VALOR A RECEBER:</span>
-                    <span className="font-mono text-2xl font-black text-emerald-800">{brl(selVariable + selC10.total)}</span>
+                  <div className="relative rounded-2xl border border-[#87FF4B]/30 bg-white/10 px-4 py-3.5 flex items-end justify-between gap-3">
+                    <span className="text-xs font-black uppercase tracking-wide text-[#C7E8C8]">VALOR A RECEBER:</span>
+                    <span className="font-mono text-2xl font-black text-[#87FF4B]">{brl(selVariable + selC10.total)}</span>
                   </div>
-                  <p className="text-[11px] text-slate-500">Variável + Camisa 10. Salário fixo e ajudas são lançados abaixo.</p>
+                  <p className="relative text-[11px] text-[#B4D8B6]">Variável + Camisa 10. Salário fixo e ajudas são lançados abaixo.</p>
                 </div>
               </div>
 
@@ -1896,34 +1897,35 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
             </label>
           </div>
 
-          <div data-st="card" className="rounded-3xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
-            <p className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-emerald-700" /> Resultado da simulação
+          <div className="relative overflow-hidden rounded-[28px] bg-[#003317] p-6 text-white space-y-3.5 shadow-[0_18px_44px_rgba(0,51,23,.18)]">
+            <div className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
+            <p className="relative text-sm font-extrabold text-[#87FF4B] flex items-center gap-2">
+              <DollarSign className="w-4 h-4 text-[#87FF4B]" aria-hidden="true" /> Resultado da simulação
             </p>
-            <div className="border-t border-slate-100" />
+            <div className="relative border-t border-white/15" />
             {simResult.problem ? (
-              <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 flex items-start gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-amber-700" /> {simResult.problem}
+              <p className="relative rounded-2xl border border-[#FFE08A]/30 bg-white/10 px-3.5 py-2.5 text-xs text-[#FFE08A] flex items-start gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-[#FFE08A]" aria-hidden="true" /> {simResult.problem}
               </p>
             ) : (
-              <div className="space-y-2">
+              <div className="relative space-y-2">
                 {linhaResumo("Rebate-bônus (após desconto):", brl(simResult.rebateBonus))}
                 {linhaResumo(
                   `Parte do Angel (${simInput.angelOs} de ${simInput.franchiseOs} OS = ${(simResult.sharePct ?? 0).toFixed(1).replace(".", ",")}%):`,
                   brl(simResult.angelRebate)
                 )}
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600 pt-1">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#C7E8C8] pt-1">
                   <span>Indicadores batidos:</span>
                   <Badge ok={simResult.hitStone} label="TMA Stone" />
                   <Badge ok={simResult.hitTon} label="TMA TON" />
                   {sim.reverse && <Badge ok={simResult.hitCiclo} label="Ciclo" />}
                 </div>
-                {linhaResumo("Percentual aplicado:", `x ${pctStr(simResult.pct)}% (máx. ${pctStr(simResult.maxPct)}%)`, "text-emerald-700")}
+                {linhaResumo("Percentual aplicado:", `x ${pctStr(simResult.pct)}% (máx. ${pctStr(simResult.maxPct)}%)`, "text-[#87FF4B]")}
               </div>
             )}
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-end justify-between">
-              <span className="text-xs font-black uppercase tracking-wide text-emerald-900">VARIÁVEL SIMULADO:</span>
-              <span className="font-mono text-2xl font-black text-emerald-800">{brl(simResult.amount)}</span>
+            <div className="relative rounded-2xl border border-[#87FF4B]/30 bg-white/10 px-4 py-3.5 flex items-end justify-between gap-3">
+              <span className="text-xs font-black uppercase tracking-wide text-[#C7E8C8]">VARIÁVEL SIMULADO:</span>
+              <span className="font-mono text-2xl font-black text-[#87FF4B]">{brl(simResult.amount)}</span>
             </div>
           </div>
         </div>
