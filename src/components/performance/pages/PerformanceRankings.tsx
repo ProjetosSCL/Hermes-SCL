@@ -6,6 +6,7 @@ import * as api from "../../../services/api";
 import { supabase } from "../../../services/supabaseClient";
 import { Franchise, UserAgent } from "../../../types";
 import { X1PrintModal } from "./X1PrintCards";
+import { PerformanceHero } from "../PerformanceUI";
 import { buildDailyRecords, decodeWorkfinityBytes, parseWorkfinity, rotuloDia, DailyRecord, ImportSummary } from "../../../utils/workfinityDaily";
 
 /**
@@ -486,22 +487,19 @@ export const PerformanceRankings: React.FC = () => {
     <div className="space-y-5">
       <Toast toast={toast} onDismiss={dismiss} />
 
-      {/* Título e abas */}
-      <div className="space-y-4">
-        <div className="max-w-2xl">
-          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-            <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> HERMES Performance · Rankings
-          </p>
-          <h2 className="text-2xl tracking-tight text-slate-900 sm:text-3xl">Rankings de alta performance</h2>
-          <p className="mt-1.5 text-sm text-slate-500">Classificação oficial com fotos, contatos de WhatsApp e kits de uniforme de cada Green Angel.</p>
-        </div>
-        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-          <div role="tablist" aria-label="Tipo de ranking" className="inline-flex min-w-max gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-sm">
-            {subTab("X1", "X1 SCL")}
-            {subTab("ANGELS", "Angels (OS)")}
-            {subTab("FRANQUIAS", "Franquias")}
-            {subTab("CAMISA10", "Camisa 10")}
-          </div>
+      <PerformanceHero
+        eyebrow="HERMES Performance · Rankings"
+        title="Rankings de alta performance"
+        description="Classificação oficial com fotos, contatos de WhatsApp e kits de uniforme de cada Green Angel."
+        icon={Trophy}
+      />
+
+      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div role="tablist" aria-label="Tipo de ranking" className="inline-flex min-w-max gap-1 rounded-full border border-slate-200 bg-white p-1 shadow-sm">
+          {subTab("X1", "X1 SCL")}
+          {subTab("ANGELS", "Angels (OS)")}
+          {subTab("FRANQUIAS", "Franquias")}
+          {subTab("CAMISA10", "Camisa 10")}
         </div>
       </div>
 

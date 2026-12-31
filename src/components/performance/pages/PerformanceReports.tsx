@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { AngelPerformanceSummary, FranchiseKPI, WorkfinityOS } from "../../../types/performance";
 import { FileText, Download, Printer } from "lucide-react";
+import { PerformanceHero } from "../PerformanceUI";
 
 interface PerformanceReportsProps {
   angelSummaries: AngelPerformanceSummary[];
@@ -70,37 +71,35 @@ export const PerformanceReports: React.FC<PerformanceReportsProps> = ({ angelSum
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" /> HERMES Performance · Relatórios
-          </p>
-          <h2 className="text-2xl tracking-tight text-slate-900 sm:text-3xl">Relatórios e consolidação operacional</h2>
-          <p className="mt-1.5 text-sm text-slate-500">Exporte os dados consolidados em CSV (abre direto no Excel) ou imprima para prestação de contas.</p>
-        </div>
+      <PerformanceHero
+        eyebrow="HERMES Performance · Relatórios"
+        title="Relatórios e consolidação operacional"
+        description="Exporte os dados consolidados em CSV (abre direto no Excel) ou imprima para prestação de contas."
+        icon={FileText}
+        action={
+          <>
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              disabled={total === 0}
+              className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-emerald-500 px-5 text-sm font-bold text-[#1E281E] shadow-sm transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Exportar CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              Imprimir
+            </button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            disabled={total === 0}
-            className="flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Exportar CSV
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="flex min-h-[44px] items-center gap-2 rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 active:scale-[0.97]"
-          >
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            Imprimir
-          </button>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div data-st="card" className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div className="-mx-1 overflow-x-auto px-1">
           <div role="tablist" aria-label="Tipo de relatório" className="inline-flex min-w-max gap-1 rounded-full bg-slate-100 p-1">
             {TIPOS.map((t) => (
@@ -137,7 +136,7 @@ export const PerformanceReports: React.FC<PerformanceReportsProps> = ({ angelSum
         </label>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div data-st="card" className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         {total === 0 ? (
           <p className="px-4 py-14 text-center text-sm text-slate-500">
             {todas ? "Nenhum dado disponível para este relatório." : "Nenhum dado desta franquia neste relatório."}

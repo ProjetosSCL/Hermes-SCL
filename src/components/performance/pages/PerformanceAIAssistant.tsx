@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AngelPerformanceSummary, FranchiseKPI, AIPerformanceInsight } from "../../../types/performance";
 import { Sparkles, Send, Bot, User, Copy, Check, Lightbulb, Loader2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { PerformanceHero } from "../PerformanceUI";
 
 interface PerformanceAIAssistantProps {
   angelSummaries: AngelPerformanceSummary[];
@@ -117,15 +118,12 @@ Quando solicitado para gerar mensagens de WhatsApp, formate com emojis e asteris
 
   return (
     <div className="space-y-6">
-      <div className="max-w-2xl">
-        <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> HERMES Performance · Assistente de IA
-        </p>
-        <h2 className="text-2xl tracking-tight text-slate-900 sm:text-3xl">Inteligência operacional</h2>
-        <p className="mt-1.5 text-sm text-slate-500">
-          Pergunte sobre KPIs, regras de repasse e produção dos Angels, ou peça um comunicado pronto. As respostas usam os dados carregados no sistema.
-        </p>
-      </div>
+      <PerformanceHero
+        eyebrow="HERMES Performance · Assistente de IA"
+        title="Inteligência operacional"
+        description="Pergunte sobre KPIs, regras de repasse e produção dos Angels, ou peça um comunicado pronto usando os dados carregados no sistema."
+        icon={Sparkles}
+      />
 
       <div>
         <p className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
@@ -146,7 +144,7 @@ Quando solicitado para gerar mensagens de WhatsApp, formate com emojis e asteris
         </div>
       </div>
 
-      <div className="flex h-[min(34rem,72dvh)] flex-col rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div data-st="card" className="flex h-[min(34rem,72dvh)] flex-col rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div role="log" aria-live="polite" aria-label="Conversa com o assistente" className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
           {messages.map((m) => (
             <motion.div

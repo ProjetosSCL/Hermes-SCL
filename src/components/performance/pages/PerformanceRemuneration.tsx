@@ -31,6 +31,7 @@ import { Franchise, UserAgent } from "../../../types";
 import { lerNumeroBR, OpcoesNumero } from "../../../utils/numeroBR";
 import { supabase } from "../../../services/supabaseClient";
 import * as api from "../../../services/api";
+import { PerformanceHero } from "../PerformanceUI";
 
 /**
  * Tela de Remuneração (versão conectada ao banco de dados).
@@ -1036,35 +1037,30 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
     <div className="space-y-5">
       <Toast toast={toast} onDismiss={dismiss} />
 
-      {/* Banner */}
-      <div data-st="hero" className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-        <div className="max-w-xl">
-          <p className="text-[11px] font-extrabold text-emerald-400 flex items-center gap-1.5 uppercase tracking-wide">
-            <DollarSign className="w-3.5 h-3.5" /> Hermes Performance • Remuneração Variável
-          </p>
-          <h2 className="text-2xl font-black text-white mt-1.5">Gestão de Remuneração Variável & Rebate SCL</h2>
-          <p className="text-xs text-slate-400 mt-1.5">
-            Cálculo proporcional de repasse individual por Angel, com dedução de {settings?.rebateDeductionPct ?? 10}% do
-            rebate, apuração mensal e regras de logística reversa.
-          </p>
-        </div>
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-1 flex flex-wrap gap-1">
-          {subTab("EXTRATO", "Extrato Individual", <UserCheck className="w-3.5 h-3.5" />)}
-          {subTab("SIMULACAO", "Simulação em Tempo Real", <Calculator className="w-3.5 h-3.5" />)}
-          {subTab("FRANQUIAS", "Franquias & Rebate", <Building2 className="w-3.5 h-3.5" />)}
-          {onIrParaCamisa10 && (
-            <button
-              onClick={onIrParaCamisa10}
-              title="O cadastro e a aprovação das indicações ficam na aba Camisa 10"
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[11px] font-extrabold text-slate-300 hover:bg-white/10"
-            >
-              <Shirt className="w-3.5 h-3.5" />
-              Camisa 10 ↗
-            </button>
-          )}
-          {subTab("REGRAS", "Regras e Metas", <Sliders className="w-3.5 h-3.5" />)}
-        </div>
-      </div>
+      <PerformanceHero
+        eyebrow="Hermes Performance · Remuneração Variável"
+        title="Gestão de Remuneração Variável & Rebate SCL"
+        description={`Cálculo proporcional de repasse individual por Angel, com dedução de ${settings?.rebateDeductionPct ?? 10}% do rebate, apuração mensal e regras de logística reversa.`}
+        icon={DollarSign}
+        action={
+          <div className="bg-white/10 border border-white/15 rounded-2xl p-1 flex flex-wrap gap-1">
+            {subTab("EXTRATO", "Extrato Individual", <UserCheck className="w-3.5 h-3.5" />)}
+            {subTab("SIMULACAO", "Simulação em Tempo Real", <Calculator className="w-3.5 h-3.5" />)}
+            {subTab("FRANQUIAS", "Franquias & Rebate", <Building2 className="w-3.5 h-3.5" />)}
+            {onIrParaCamisa10 && (
+              <button
+                onClick={onIrParaCamisa10}
+                title="O cadastro e a aprovação das indicações ficam na aba Camisa 10"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[11px] font-extrabold text-emerald-100 hover:bg-white/10"
+              >
+                <Shirt className="w-3.5 h-3.5" />
+                Camisa 10 ↗
+              </button>
+            )}
+            {subTab("REGRAS", "Regras e Metas", <Sliders className="w-3.5 h-3.5" />)}
+          </div>
+        }
+      />
 
       {/* Barra de seleção: Angel + período */}
       {tab !== "FRANQUIAS" && (
@@ -1683,7 +1679,7 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                 </div>
 
                 {/* Coluna 3: demonstrativo */}
-                <div className="rounded-3xl p-5 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white space-y-3">
+                <div className="rounded-3xl p-5 bg-[#003317] text-white space-y-3 shadow-md">
                   <p className="text-sm font-extrabold text-emerald-400 flex items-center gap-2">
                     <DollarSign className="w-4 h-4" /> Demonstrativo Financeiro do Angel
                   </p>
@@ -1896,7 +1892,7 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
             </label>
           </div>
 
-          <div className="rounded-3xl p-5 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white space-y-3">
+          <div className="rounded-3xl p-5 bg-[#003317] text-white space-y-3 shadow-md">
             <p className="text-sm font-extrabold text-emerald-400 flex items-center gap-2">
               <DollarSign className="w-4 h-4" /> Resultado da simulação
             </p>

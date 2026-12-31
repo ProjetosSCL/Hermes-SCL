@@ -18,6 +18,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { driveToDirectUrl } from "../../../utils/angelRegistrationHelper";
+import { PerformanceHero } from "../PerformanceUI";
 
 interface PerformanceDashboardProps {
   franchisesKPIs: FranchiseKPI[];
@@ -142,38 +143,32 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Título */}
-      <div data-st="hero" className="flex flex-col justify-between gap-4 rounded-2xl border border-emerald-800/40 bg-emerald-900 p-6 text-white shadow-md md:flex-row md:items-center">
-        <div className="min-w-0">
-          <p className="mb-1 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-300">
-            <Zap className="h-4 w-4" aria-hidden="true" />
-            HERMES Performance
-          </p>
-          <h1 className="text-2xl tracking-tight sm:text-3xl">Dashboard executivo de produtividade</h1>
-          <p className="mt-1.5 max-w-xl text-sm text-emerald-100/80">
-            OS, produtividade de campo, metas de KPI e repasse das franquias SCL em um só lugar.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigatePage("productiveness")}
-            className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-500 px-4 text-sm font-black text-slate-950 shadow-md transition-all hover:bg-emerald-400 active:scale-[0.97]"
-          >
-            <Trophy className="h-4 w-4" aria-hidden="true" />
-            Final da Rota
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigatePage("ia_performance")}
-            className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-bold text-white transition-all hover:bg-white/20 active:scale-[0.97]"
-          >
-            <Sparkles className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-            Assistente IA
-          </button>
-        </div>
-      </div>
+      <PerformanceHero
+        eyebrow="HERMES Performance"
+        title="Dashboard executivo de produtividade"
+        description="OS, produtividade de campo, metas de KPI e repasse das franquias SCL em um só lugar."
+        icon={Zap}
+        action={
+          <>
+            <button
+              type="button"
+              onClick={() => onNavigatePage("productiveness")}
+              className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-emerald-500 px-5 text-sm font-bold text-[#1E281E] shadow-sm transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+            >
+              <Trophy className="h-4 w-4" aria-hidden="true" />
+              Final da Rota
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigatePage("ia_performance")}
+              className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-sm font-bold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+            >
+              <Sparkles className="h-4 w-4 text-[#87FF4B]" aria-hidden="true" />
+              Assistente IA
+            </button>
+          </>
+        }
+      />
 
       {/* Filtros */}
       <div data-st="card" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">

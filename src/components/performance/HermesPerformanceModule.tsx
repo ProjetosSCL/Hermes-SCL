@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState } from "react";
+import { Tooltip } from "../Tooltip";
 import { normalizeName } from "../../utils/workfinityParser";
 import {
   FranchiseKPI,
@@ -433,7 +434,7 @@ export const HermesPerformanceModule: React.FC = () => {
       <nav
         data-st="perf-nav"
         aria-label="Páginas do HERMES Performance"
-        className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
+        className="relative z-40 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
       >
         <div className="flex min-w-max items-center gap-1">
           <div className="mr-1 flex items-center gap-1.5 border-r border-slate-200 py-2 pl-3 pr-4 text-[11px] font-black uppercase tracking-wider text-emerald-700">
@@ -446,32 +447,32 @@ export const HermesPerformanceModule: React.FC = () => {
             const isActive = activePage === page.id;
 
             return (
-              <button
-                key={page.id}
-                type="button"
-                onClick={() => setActivePage(page.id)}
-                data-active={isActive}
-                title={page.label}
-                aria-label={page.label}
-                aria-current={isActive ? "page" : undefined}
-                className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                  isActive
-                    ? "bg-emerald-600 text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                <Icon className={`h-4 w-4 ${isActive ? "text-white" : "text-emerald-700"}`} aria-hidden="true" />
-                <span>{page.label}</span>
-                {page.badge && (
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase ${
-                      isActive ? "bg-white/20 text-white" : "border border-emerald-200 bg-emerald-50 text-emerald-800"
-                    }`}
-                  >
-                    {page.badge}
-                  </span>
-                )}
-              </button>
+              <Tooltip key={page.id} content={page.label}>
+                <button
+                  type="button"
+                  onClick={() => setActivePage(page.id)}
+                  data-active={isActive}
+                  aria-label={page.label}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full px-3.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                    isActive
+                      ? "bg-emerald-600 text-white shadow-sm"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 ${isActive ? "text-white" : "text-emerald-700"}`} aria-hidden="true" />
+                  <span>{page.label}</span>
+                  {page.badge && (
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase ${
+                        isActive ? "bg-white/20 text-white" : "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                      }`}
+                    >
+                      {page.badge}
+                    </span>
+                  )}
+                </button>
+              </Tooltip>
             );
           })}
         </div>

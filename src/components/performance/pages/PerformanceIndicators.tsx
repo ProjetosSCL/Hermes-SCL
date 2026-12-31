@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { PageSkeleton } from "../../Skeleton";
+import { PerformanceHero } from "../PerformanceUI";
 import { Target, Calendar, CheckCircle2, XCircle, Clock, Filter, Search, Pencil, Building2, Loader2, RefreshCw } from "lucide-react";
 import * as api from "../../../services/api";
 import { supabase } from "../../../services/supabaseClient";
@@ -226,45 +227,52 @@ export const PerformanceIndicators: React.FC<{ onEditar?: () => void }> = ({ onE
 
   return (
     <div className="space-y-6">
-      {/* Título e mês de referência */}
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0 max-w-2xl">
-          <p className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-            <span className="flex items-center gap-1.5"><Target className="h-3.5 w-3.5" aria-hidden="true" /> HERMES Performance · Indicadores</span>
-            <span className="flex items-center gap-1.5 text-amber-700"><Calendar className="h-3.5 w-3.5" aria-hidden="true" /> {ehMesAnterior ? "Mês anterior, competência fechada" : "Consulta de competência"}</span>
-          </p>
-          <h2 className="text-2xl tracking-tight text-slate-900 sm:text-3xl">
-            Indicadores das franquias <span className="text-emerald-700">({periodo})</span>
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-500">
-            TMA Stone, TMA Ton e Ciclo de Triagem de cada franquia são herdados por todos os Angels dela na Remuneração Variável. Esta tela é só de consulta: para lançar ou corrigir, use{" "}
-            <b className="text-slate-700">Remuneração Variável → Franquias &amp; Rebate</b>.
-          </p>
-        </div>
-
-        <div className="w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:w-80 lg:flex-shrink-0">
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Mês fechado</span>
-              <select aria-label="Mês" value={mes} onChange={(e) => setMes(Number(e.target.value))} className={selCls}>
+      <PerformanceHero
+        eyebrow={`HERMES Performance · Indicadores · ${ehMesAnterior ? "Competência fechada" : "Consulta"}`}
+        title={`Indicadores das franquias (${periodo})`}
+        description="TMA Stone, TMA Ton e Ciclo de Triagem de cada franquia são herdados por todos os Angels dela na Remuneração Variável. Para lançar ou corrigir, use Remuneração Variável → Franquias & Rebate."
+        icon={Target}
+        action={
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="block min-w-36">
+              <span className="mb-1.5 block text-xs font-semibold text-emerald-100">Mês fechado</span>
+              <select
+                aria-label="Mês"
+                value={mes}
+                onChange={(e) => setMes(Number(e.target.value))}
+                className="min-h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white outline-none focus:ring-2 focus:ring-emerald-200 [&>option]:text-slate-900"
+              >
                 {MESES.map((m, i) => (
                   <option key={m} value={i + 1}>{m}</option>
                 ))}
               </select>
             </label>
-            <label className="block">
-              <span className="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">Ano</span>
-              <select aria-label="Ano" value={ano} onChange={(e) => setAno(Number(e.target.value))} className={selCls}>
+            <label className="block min-w-24">
+              <span className="mb-1.5 block text-xs font-semibold text-emerald-100">Ano</span>
+              <select
+                aria-label="Ano"
+                value={ano}
+                onChange={(e) => setAno(Number(e.target.value))}
+                className="min-h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm font-semibold text-white outline-none focus:ring-2 focus:ring-emerald-200 [&>option]:text-slate-900"
+              >
                 {anos.map((y) => (
                   <option key={y} value={y}>{y}</option>
                 ))}
               </select>
             </label>
           </div>
-          <p className="mt-3 text-[11px] text-slate-500">
-            Metas padrão: <span className="font-mono font-bold text-emerald-700">{metaTxt}</span>
-          </p>
-        </div>
+        }
+      />
+
+      <div data-st="card" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm">
+        <span>
+          Metas padrão: <span className="font-mono font-bold text-emerald-700">{metaTxt}</span>
+        </span>
+        {onEditar && (
+          <button type="button" onClick={onEditar} className="font-bold text-emerald-700 hover:underline">
+            Editar em Remuneração Variável →
+          </button>
+        )}
       </div>
 
       {/* Resumo */}

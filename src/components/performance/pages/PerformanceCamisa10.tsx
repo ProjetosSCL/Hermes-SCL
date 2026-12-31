@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { PageSkeleton } from "../../Skeleton";
 import { Toast, useToast } from "../../Toast";
+import { PerformanceHero } from "../PerformanceUI";
 import { Award, Plus, X, Pencil, Search, Check, RotateCcw, AlertTriangle, Users, Clock, XCircle, DollarSign, Loader2, RefreshCw } from "lucide-react";
 import * as api from "../../../services/api";
 import { supabase } from "../../../services/supabaseClient";
@@ -331,21 +332,21 @@ export const PerformanceCamisa10: React.FC = () => {
     <div className="space-y-5">
       <Toast toast={toast} onDismiss={dismiss} />
 
-      {/* Título */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-2xl">
-          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-            <Award className="h-3.5 w-3.5" aria-hidden="true" /> HERMES Performance · Programa Camisa 10
-          </p>
-          <h2 className="text-2xl tracking-tight text-slate-900 sm:text-3xl">Programa Camisa 10</h2>
-          <p className="mt-1.5 text-sm text-slate-500">
-            Indicação e credenciamento de novos clientes. Cada indicação credenciada rende {brl(bonus)} ao agente. O Angel cadastra a dele e o Admin aprova.
-          </p>
-        </div>
-        <button onClick={abrirNovo} className="flex min-h-[48px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-emerald-600 px-6 text-sm font-extrabold text-white shadow-sm transition-all hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 active:scale-[0.97]">
-          <Plus className="h-4 w-4" aria-hidden="true" /> Cadastrar indicação
-        </button>
-      </div>
+      <PerformanceHero
+        eyebrow="HERMES Performance · Programa Camisa 10"
+        title="Programa Camisa 10"
+        description={`Indicação e credenciamento de novos clientes. Cada indicação credenciada rende ${brl(bonus)} ao agente. O Angel cadastra a dele e o Admin aprova.`}
+        icon={Award}
+        action={
+          <button
+            type="button"
+            onClick={abrirNovo}
+            className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-emerald-500 px-5 text-sm font-bold text-[#1E281E] shadow-sm transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" /> Cadastrar indicação
+          </button>
+        }
+      />
 
       {/* Resumo */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">

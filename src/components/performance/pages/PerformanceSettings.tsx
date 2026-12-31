@@ -3,6 +3,7 @@ import { PageSkeleton } from "../../Skeleton";
 import { Sliders, Save, CheckCircle2, ShieldCheck, Database, Loader2, RefreshCw, AlertTriangle, Lock } from "lucide-react";
 import * as api from "../../../services/api";
 import { supabase } from "../../../services/supabaseClient";
+import { PerformanceHero } from "../PerformanceUI";
 
 /**
  * Parâmetros globais: metas padrão de TMA/Ciclo, dedução do pool de bônus e valor do Camisa 10.
@@ -157,20 +158,17 @@ export const PerformanceSettings: React.FC = () => {
     }
   };
 
-  const cartao = "space-y-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+  const cartao = "space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
   const titulo = "flex items-center gap-2 border-b border-slate-100 pb-3 text-[15px] font-extrabold text-slate-900";
 
   return (
     <div className="space-y-6">
-      <div className="max-w-2xl">
-        <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-          <Sliders className="h-3.5 w-3.5" aria-hidden="true" /> HERMES Performance · Configurações
-        </p>
-        <h2 className="text-2xl tracking-tight text-slate-900 sm:text-3xl">Parâmetros globais da operação</h2>
-        <p className="mt-1.5 text-sm text-slate-500">
-          Metas padrão de TMA e Ciclo, dedução do pool de bônus e valor do Camisa 10. Valem para Indicadores, Rankings e Remuneração.
-        </p>
-      </div>
+      <PerformanceHero
+        eyebrow="HERMES Performance · Configurações"
+        title="Parâmetros globais da operação"
+        description="Metas padrão de TMA e Ciclo, dedução do pool de bônus e valor do Camisa 10. Valem para Indicadores, Rankings e Remuneração."
+        icon={Sliders}
+      />
 
       {!isAdmin && (
         <p className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm text-slate-600">

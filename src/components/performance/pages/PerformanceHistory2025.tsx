@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { PageSkeleton } from "../../Skeleton";
+import { PerformanceHero } from "../PerformanceUI";
 import { Database, Download, MessageCircle, Shirt, Target, TrendingUp, Clock, Users, DollarSign, AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import * as api from "../../../services/api";
 import { supabase } from "../../../services/supabaseClient";
@@ -413,25 +414,24 @@ export const PerformanceHistory2025: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Título */}
-      <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-        <div className="max-w-2xl">
-          <p className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium uppercase tracking-[0.16em] text-emerald-700">
-            <span className="flex items-center gap-1.5"><Database className="h-3.5 w-3.5" aria-hidden="true" /> HERMES Performance · Histórico</span>
-            <span className="text-slate-500">{anoIni ?? "—"} a {anoFim ?? "—"}</span>
-          </p>
-          <h2 className="text-2xl tracking-tight text-slate-900 sm:text-3xl">Histórico consolidado das franquias</h2>
-          <p className="mt-1.5 text-sm text-slate-500">
-            Séries de chamados, prazos de atendimento (SLA e TMA) e produtividade por técnico, direto do banco do Hermes.
-          </p>
-        </div>
-        <p className="max-w-xs rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600 shadow-sm">
-          Esta tela é só de consulta. Para corrigir um valor, use <b className="text-slate-900">Remuneração Variável → Franquias &amp; Rebate</b>.
-        </p>
-      </div>
+      <PerformanceHero
+        eyebrow={`HERMES Performance · Histórico · ${anoIni ?? "—"} a ${anoFim ?? "—"}`}
+        title="Histórico consolidado das franquias"
+        description="Séries de chamados, prazos de atendimento (SLA e TMA) e produtividade por técnico, direto do banco do Hermes. Tela de consulta; correções em Remuneração Variável → Franquias & Rebate."
+        icon={Database}
+        action={
+          <button
+            type="button"
+            onClick={exportarCsv}
+            className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-emerald-500 px-5 text-sm font-bold text-[#1E281E] shadow-sm transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" /> Exportar CSV
+          </button>
+        }
+      />
 
       {/* Filtros */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div data-st="card" className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-extrabold text-slate-500 flex items-center gap-1.5 uppercase">
             <Users className="w-3.5 h-3.5" /> Franquia:

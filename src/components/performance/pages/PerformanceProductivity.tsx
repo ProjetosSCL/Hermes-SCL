@@ -25,6 +25,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { PerformanceHero } from "../PerformanceUI";
 
 interface PerformanceProductivityProps {
   workfinityList: WorkfinityOS[];
@@ -251,61 +252,53 @@ Parabéns a todo o time de campo pelo comprometimento e excelência nas entregas
 
   return (
     <div className="space-y-6">
-      {/* Top Header Banner with Date Picker & Quick Import */}
-      <div data-st="hero" className="bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-900 border border-emerald-800/60 rounded-2xl p-5 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg">
-        <div>
-          <div className="flex items-center gap-2 text-emerald-400 font-bold text-xs uppercase tracking-wider mb-1">
-            <Zap className="w-4 h-4 text-emerald-400" />
-            HERMES PERFORMANCE • FECHAMENTO OPERACIONAL
-          </div>
-          <h2 className="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
-            <Trophy className="w-6 h-6 text-amber-400" />
-            Final da Rota (Produtividade Diária)
-          </h2>
-          <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-            Acompanhamento em tempo real dos atendimentos de campo por Data de Atendimento, pódio de campeões e gerador automático de comunicado para o grupo de WhatsApp.
-          </p>
-        </div>
+      <PerformanceHero
+        eyebrow="HERMES Performance · Fechamento operacional"
+        title="Final da Rota (Produtividade Diária)"
+        description="Acompanhamento em tempo real dos atendimentos de campo por Data de Atendimento, pódio de campeões e gerador automático de comunicado para o grupo de WhatsApp."
+        icon={Trophy}
+        action={
+          <>
+            <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs">
+              <Calendar className="h-4 w-4 text-[#87FF4B]" aria-hidden="true" />
+              <span className="text-[10px] font-bold uppercase text-emerald-100">Data:</span>
+              <input
+                type="date"
+                aria-label="Data de atendimento"
+                value={finalRotaDate}
+                onChange={(e) => setFinalRotaDate(e.target.value)}
+                className="cursor-pointer rounded-lg border border-white/20 bg-[#00240F] px-2 py-1 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-300"
+              />
+              {finalRotaDate !== todayStr && (
+                <button
+                  type="button"
+                  onClick={() => setFinalRotaDate(todayStr)}
+                  className="cursor-pointer rounded-full bg-emerald-400 px-2.5 py-1 text-[10px] font-black text-slate-950 transition-colors hover:bg-emerald-300"
+                >
+                  Hoje ({todayStr})
+                </button>
+              )}
+            </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          {/* Date Filter */}
-          <div className="flex items-center gap-2 bg-emerald-900/80 border border-emerald-700/60 p-1.5 rounded-xl text-xs">
-            <Calendar className="w-4 h-4 text-emerald-400 ml-1" />
-            <span className="text-[10px] text-emerald-200 font-bold uppercase">Data:</span>
-            <input
-              type="date"
-              value={finalRotaDate}
-              onChange={(e) => setFinalRotaDate(e.target.value)}
-              className="bg-slate-900 text-white font-bold text-xs rounded-lg px-2 py-1 border border-emerald-600/60 focus:outline-none focus:ring-1 focus:ring-emerald-400 cursor-pointer"
-            />
-            {finalRotaDate !== todayStr && (
-              <button
-                onClick={() => setFinalRotaDate(todayStr)}
-                className="px-2 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[10px] rounded-md transition-all cursor-pointer"
-              >
-                Hoje ({todayStr})
-              </button>
-            )}
-          </div>
-
-          <label className="cursor-pointer px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl shadow-md transition-all flex items-center gap-1.5 shrink-0">
-            <Upload className="w-4 h-4" />
-            <span>Importar Workfinity Diário</span>
-            <input
-              type="file"
-              accept=".csv, .xlsx, .xls"
-              onChange={handleFileUploadDaily}
-              className="hidden"
-            />
-          </label>
-        </div>
-      </div>
+            <label className="flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 rounded-full bg-emerald-500 px-5 text-sm font-bold text-[#1E281E] shadow-sm transition-colors hover:bg-emerald-400">
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              <span>Importar Workfinity Diário</span>
+              <input
+                type="file"
+                accept=".csv, .xlsx, .xls"
+                onChange={handleFileUploadDaily}
+                className="sr-only"
+              />
+            </label>
+          </>
+        }
+      />
 
       {successMsg && (
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold p-3.5 rounded-xl flex items-center gap-2 shadow-xs"
+          className="bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold p-3.5 rounded-2xl flex items-center gap-2 shadow-xs"
         >
           <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
           <span>{successMsg}</span>
@@ -313,15 +306,15 @@ Parabéns a todo o time de campo pelo comprometimento e excelência nas entregas
       )}
 
       {/* Info Banner on Date Rule */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-slate-200 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+      <div data-st="card" className="bg-white border border-slate-200 rounded-2xl p-4 text-slate-700 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
           <span>
-            <strong className="text-white">Filtro de Atendimento Ativo:</strong> Exibindo exclusivamente chamados com Data de Atendimento em{" "}
-            <span className="text-emerald-400 font-bold underline">{finalRotaDate}</span>.
+            <strong className="text-slate-900">Filtro de Atendimento Ativo:</strong> Exibindo exclusivamente chamados com Data de Atendimento em{" "}
+            <span className="text-emerald-700 font-bold underline">{finalRotaDate}</span>.
           </span>
         </div>
-        <span className="text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full shrink-0">
+        <span className="text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full shrink-0">
           Total Atendido na Data: {totalOSHojeGeral} OS
         </span>
       </div>
@@ -608,14 +601,14 @@ Parabéns a todo o time de campo pelo comprometimento e excelência nas entregas
       </div>
 
       {/* GERADOR AUTOMÁTICO WHATSAPP IA */}
-      <div className="bg-slate-900 text-white rounded-2xl p-6 border border-slate-800 shadow-lg space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div data-st="card" className="bg-white text-slate-900 rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h3 className="text-base font-black text-white flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-emerald-400" />
+            <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-emerald-700" />
               Gerador Automático de Resumo para WhatsApp (IA HERMES)
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               Gere em 1 clique a mensagem formatada para compartilhar no grupo de logística ao encerramento da rota.
             </p>
           </div>
@@ -623,7 +616,7 @@ Parabéns a todo o time de campo pelo comprometimento e excelência nas entregas
           <button
             onClick={handleGenerateWhatsAppSummary}
             disabled={isGeneratingWhatsApp}
-            className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-slate-950 font-black text-xs rounded-xl shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+            className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-xs rounded-full shadow-sm transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
           >
             <Sparkles className="w-4 h-4" />
             {isGeneratingWhatsApp ? "IA Gerando Mensagem..." : "Gerar Resumo WhatsApp"}
@@ -634,15 +627,15 @@ Parabéns a todo o time de campo pelo comprometimento e excelência nas entregas
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-slate-800/90 border border-slate-700 rounded-xl p-4 space-y-3"
+            className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3"
           >
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span className="font-bold text-emerald-400 uppercase tracking-wider">
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span className="font-bold text-emerald-800 uppercase tracking-wider">
                 Mensagem Pronta para Envio:
               </span>
               <button
                 onClick={handleCopyWhatsApp}
-                className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-full transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 {isCopied ? (
                   <>
@@ -656,7 +649,7 @@ Parabéns a todo o time de campo pelo comprometimento e excelência nas entregas
               </button>
             </div>
 
-            <pre className="text-xs text-slate-200 font-mono whitespace-pre-wrap leading-relaxed bg-slate-950 p-3.5 rounded-lg border border-slate-800/80 max-h-60 overflow-y-auto">
+            <pre className="text-xs text-slate-800 font-mono whitespace-pre-wrap leading-relaxed bg-white p-3.5 rounded-xl border border-slate-200 max-h-60 overflow-y-auto">
               {whatsAppText}
             </pre>
           </motion.div>
