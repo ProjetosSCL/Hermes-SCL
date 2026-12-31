@@ -58,7 +58,8 @@ export const AnginPage: React.FC = () => {
     event.target.value = '';
     if (!file) return;
     try {
-      const parsed = parseAngin(decodeCsv(await file.arrayBuffer()));
+      const parsed = parseAngin(decodeCsv(await file.arrayBuffer()))
+        .filter((i) => i.status === 'RETIRADO' || i.status === 'BAD');
       if (!parsed.length) throw new Error('O arquivo não tem equipamentos.');
       const next = { items: parsed, fileName: file.name, importedAt: new Date().toISOString() };
       setSaved(next);
