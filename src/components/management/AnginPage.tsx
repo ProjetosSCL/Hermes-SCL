@@ -1,9 +1,19 @@
 import React, { useState } from 'react';
-import { Upload } from 'lucide-react';
+import { BarChart3, CheckCircle2, Clock3, ShieldAlert, TriangleAlert } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AnginItem, bandOf, decodeCsv, parseAngin, rankFranchises, rankTechnicians } from '../../utils/angin';
-
-const TONE = { onTime: 'text-emerald-700', late: 'text-amber-600', severe: 'text-orange-600', fined: 'text-rose-600' };
+import {
+  BAND_META,
+  BandPill,
+  ManagementEmptyState,
+  ManagementErrorAlert,
+  ManagementFileMeta,
+  ManagementHero,
+  ManagementImportButton,
+  ManagementSection,
+  ManagementSummaryCard,
+  TABLE_CLASS,
+} from './ManagementUI';
 
 // Última importação, guardada neste navegador até o próximo relatório.
 const STORAGE_KEY = 'hermes:angin';
@@ -20,24 +30,46 @@ const readSaved = (): Saved => {
   return { items: [], fileName: '', importedAt: '' };
 };
 
-const DelayChart = ({ title, data }: { title: string; data: { name: string; late: number; severe: number; fined: number }[] }) => (
-  <section className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-800">
-    <h2 className="font-semibold">{title}</h2>
-    {!data.length ? <p className="mt-2 text-sm">Nenhum equipamento fora do prazo.</p> : (
-      <ResponsiveContainer width="100%" height={90 + data.length * 36}>
-        <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16 }}>
-          <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-          <XAxis type="number" allowDecimals={false} />
-          <YAxis type="category" dataKey="name" width={170} interval={0} tick={{ fontSize: 11 }} />
-          <Tooltip />
-          <Legend />
-          <Bar dataKey="late" name="8–14 dias" stackId="d" fill="#f59e0b" isAnimationActive={false} />
-          <Bar dataKey="severe" name="15–30 dias" stackId="d" fill="#ea580c" isAnimationActive={false} />
-          <Bar dataKey="fined" name="Acima de 30 (multa)" stackId="d" fill="#e11d48" isAnimationActive={false} />
-        </BarChart>
-      </ResponsiveContainer>
-    )}
-  </section>
+const DelayChart = ({
+  title,
+  subtitle,
+  data,
+}: {
+  title: string;
+  subtitle: string;
+  data: { name: string; late: number; severe: number; fined: number }[];
+}) => (
+  <ManagementSection title={title} subtitle={subtitle} badge={data.length}>
+    <div className="p-5">
+      {!data.length ? (
+        <p className="rounded-2xl border border-dashed border-slate-300 px-4 py-10 text-center text-sm text-slate-500">
+          Nenhum equipamento fora do prazo.
+        </p>
+      ) : (
+        <ResponsiveContainer width="100%" height={90 + data.length * 36}>
+          <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16 }}>
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(30,40,30,0.12)" />
+            <XAxis type="number" allowDecimals={false} tick={{ fill: '#46564A', fontSize: 12 }} axisLine={{ stroke: 'rgba(30,40,30,0.16)' }} />
+            <YAxis type="category" dataKey="name" width={165} interval={0} tick={{ fill: '#1E281E', fontSize: 11 }} axisLine={false} tickLine={false} />
+            <Tooltip
+              cursor={{ fill: 'rgba(0,70,30,0.06)' }}
+              contentStyle={{
+                borderRadius: 14,
+                border: '1px solid rgba(30,40,30,0.12)',
+                backgroundColor: '#FFFFFF',
+                color: '#1E281E',
+                boxShadow: '0 10px 28px rgba(0,51,23,0.12)',
+              }}
+            />
+            <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} formatter={(value) => <span style={{ color: '#2B332B' }}>{value}</span>} />
+            <Bar dataKey="late" name="8–14 dias" stackId="d" fill="#D97706" isAnimationActive={false} />
+            <Bar dataKey="severe" name="15–30 dias" stackId="d" fill="#EA580C" isAnimationActive={false} />
+            <Bar dataKey="fined" name="Acima de 30 (multa)" stackId="d" fill="#DC2626" radius={[0, 6, 6, 0]} isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      )}
+    </div>
+  </ManagementSection>
 );
 
 // "Jose Rivan Teixeira Da Silva" -> "Jose Silva", para caber no eixo.
@@ -78,86 +110,191 @@ export const AnginPage: React.FC = () => {
   const technicians = rankTechnicians(items);
   const unassigned = items.filter((i) => !i.technician.trim());
   const overdue = items.filter((i) => i.days > 7).sort((a, b) => b.days - a.days);
-  const table = 'w-full whitespace-nowrap text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2';
-  const card = 'overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 text-slate-800';
+  const onTimeCount = items.filter((i) => i.days <= 7).length;
+  const lateAndSevereCount = items.filter((i) => i.days > 7 && i.days <= 30).length;
+  const finedCount = items.filter((i) => i.days > 30).length;
 
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">Angin</h1>
-          <p className="text-sm text-slate-600">Equipamentos retirados. Prazo: 7 dias por situação de estoque.</p>
-        </div>
-        <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">
-          <Upload className="h-4 w-4" aria-hidden="true" /> Importar CSV
-          <input type="file" accept=".csv" onChange={load} className="sr-only" />
-        </label>
-      </header>
+    <div className="space-y-5">
+      <ManagementHero
+        eyebrow="Gestão · Relatórios"
+        title="Angin"
+        description="Comparativo de equipamentos retirados e Bad por franquia e técnico. Prazo de 7 dias por situação de estoque."
+        icon={BarChart3}
+        action={<ManagementImportButton onFile={load} />}
+      />
 
-      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-      {!items.length && <p className={card}>Importe o relatório Angin para ver o ranking. Ele fica salvo neste navegador até a próxima importação.</p>}
+      {error && <ManagementErrorAlert message={error} />}
 
-      {items.length > 0 && <>
-        <p className="text-sm text-slate-600">{fileName} · importado em {new Date(importedAt).toLocaleString('pt-BR')}</p>
-        <div className="grid gap-4 xl:grid-cols-2">
-          <DelayChart
-            title="Franquias com mais equipamentos fora do prazo"
-            data={ranking.filter((r) => r.total > r.onTime).sort((a, b) => (b.total - b.onTime) - (a.total - a.onTime))
-              .map((r) => ({ name: shortFranchise(r.franchise), late: r.late, severe: r.severe, fined: r.fined }))}
-          />
-          <DelayChart
-            title="Técnicos com mais equipamentos fora do prazo"
-            data={technicians.filter((r) => r.overdue > 0)
-              .map((r) => ({ name: shortName(r.technician), late: r.late, severe: r.severe, fined: r.fined }))}
-          />
-        </div>
-        <section className={card}>
-          <h2 className="font-semibold">Ranking das franquias</h2>
-          <table className={table}>
-            <thead><tr><th>#</th><th>Franquia</th><th>No prazo</th><th>Total</th><th>8–14 dias</th><th>15–30 dias</th><th>Acima de 30 (multa)</th><th>Maior prazo</th></tr></thead>
-            <tbody>
-              {ranking.map((r, i) => (
-                <tr key={r.franchise} className="border-t border-slate-200">
-                  <td>{i + 1}</td><td>{r.franchise}</td><td className="font-semibold">{Math.floor(r.score)}%</td><td>{r.total}</td>
-                  <td className={TONE.late}>{r.late}</td><td className={TONE.severe}>{r.severe}</td><td className={TONE.fined}>{r.fined}</td><td>{r.maxDays} dias</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+      {!items.length && (
+        <ManagementEmptyState
+          icon={BarChart3}
+          title="Nenhum relatório Angin importado"
+          description="Importe o CSV do relatório Angin para visualizar gráficos, rankings e equipamentos fora do prazo. A última importação fica salva neste navegador."
+        />
+      )}
 
-        <section className={card}>
-          <h2 className="font-semibold">Ranking de técnicos com mais atrasos</h2>
-          <p className="text-sm text-slate-600">
-            Sem técnico no relatório: {unassigned.length} equipamentos, {unassigned.filter((i) => i.days > 7).length} fora do prazo.
-          </p>
-          <table className={table}>
-            <thead><tr><th>#</th><th>Técnico</th><th>Franquia</th><th>Acima de 7 dias</th><th>Total</th><th>Acima de 30</th><th>Maior prazo</th><th>Média de dias</th></tr></thead>
-            <tbody>
-              {technicians.map((r, i) => (
-                <tr key={`${r.technician}|${r.franchise}`} className="border-t border-slate-200">
-                  <td>{i + 1}</td><td>{r.technician}</td><td>{r.franchise}</td><td className="font-semibold">{r.overdue}</td><td>{r.total}</td>
-                  <td className={TONE.fined}>{r.fined}</td><td>{r.maxDays}</td><td>{r.avgDays.toFixed(1).replace('.', ',')}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+      {items.length > 0 && (
+        <>
+          <ManagementFileMeta fileName={fileName} importedAt={importedAt} />
 
-        <section className={card}>
-          <h2 className="font-semibold">Equipamentos fora do prazo ({overdue.length})</h2>
-          <table className={table}>
-            <thead><tr><th>Dias</th><th>Franquia</th><th>Situação</th><th>Modelo</th><th>Série</th><th>Técnico</th></tr></thead>
-            <tbody>
-              {overdue.map((i) => (
-                <tr key={i.serial} className="border-t border-slate-200">
-                  <td className={`font-semibold ${TONE[bandOf(i.days)]}`}>{i.days}</td><td>{i.franchise}</td><td>{i.status}</td><td>{i.model}</td><td>{i.serial}</td><td>{i.technician || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      </>}
+          <section aria-label="Resumo do relatório Angin" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <ManagementSummaryCard label="Retirado e Bad" value={items.length} note={`${ranking.length} franquia(s)`} icon={BarChart3} />
+            <ManagementSummaryCard
+              label="No prazo (≤ 7d)"
+              value={onTimeCount}
+              note={`${Math.floor((onTimeCount / items.length) * 100)}% do total`}
+              icon={CheckCircle2}
+            />
+            <ManagementSummaryCard
+              label="Atraso (8–30d)"
+              value={lateAndSevereCount}
+              note="Requer acompanhamento"
+              icon={Clock3}
+              tone={lateAndSevereCount > 0 ? 'late' : 'default'}
+            />
+            <ManagementSummaryCard
+              label="Acima de 30d (multa)"
+              value={finedCount}
+              note={finedCount > 0 ? 'Risco de multa' : 'Sem multas'}
+              icon={finedCount > 0 ? ShieldAlert : TriangleAlert}
+              tone={finedCount > 0 ? 'fined' : 'default'}
+            />
+          </section>
+
+          <div className="grid gap-5 xl:grid-cols-2">
+            <DelayChart
+              title="Franquias fora do prazo"
+              subtitle="Equipamentos distribuídos por faixa de atraso."
+              data={ranking
+                .filter((r) => r.total > r.onTime)
+                .sort((a, b) => (b.total - b.onTime) - (a.total - a.onTime))
+                .map((r) => ({ name: shortFranchise(r.franchise), late: r.late, severe: r.severe, fined: r.fined }))}
+            />
+            <DelayChart
+              title="Técnicos fora do prazo"
+              subtitle="Volume de equipamentos atrasados por responsável."
+              data={technicians
+                .filter((r) => r.overdue > 0)
+                .map((r) => ({ name: shortName(r.technician), late: r.late, severe: r.severe, fined: r.fined }))}
+            />
+          </div>
+
+          <ManagementSection
+            title="Ranking das franquias"
+            subtitle="Ordenado por percentual no prazo e menor quantidade de atrasos graves."
+            badge={ranking.length}
+          >
+            <div className="overflow-x-auto">
+              <table className={TABLE_CLASS}>
+                <thead className="bg-slate-50 text-xs text-slate-500">
+                  <tr>
+                    <th>#</th>
+                    <th>Franquia</th>
+                    <th className="text-right">No prazo</th>
+                    <th className="text-right">Total</th>
+                    <th className="text-right">8–14 dias</th>
+                    <th className="text-right">15–30 dias</th>
+                    <th className="text-right">Acima de 30 (multa)</th>
+                    <th className="text-right">Maior prazo</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {ranking.map((r, i) => (
+                    <tr key={r.franchise}>
+                      <td className="font-bold tabular-nums text-slate-500">{i + 1}</td>
+                      <td className="font-semibold text-slate-900">{r.franchise}</td>
+                      <td className={`text-right font-bold tabular-nums ${r.score >= 80 ? BAND_META.onTime.text : r.score >= 50 ? BAND_META.late.text : BAND_META.fined.text}`}>
+                        {Math.floor(r.score)}%
+                      </td>
+                      <td className="text-right font-semibold tabular-nums">{r.total}</td>
+                      <td className={`text-right font-semibold tabular-nums ${r.late ? BAND_META.late.text : 'text-slate-400'}`}>{r.late}</td>
+                      <td className={`text-right font-semibold tabular-nums ${r.severe ? BAND_META.severe.text : 'text-slate-400'}`}>{r.severe}</td>
+                      <td className={`text-right font-semibold tabular-nums ${r.fined ? BAND_META.fined.text : 'text-slate-400'}`}>{r.fined}</td>
+                      <td className="text-right tabular-nums">{r.maxDays} dias</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ManagementSection>
+
+          <ManagementSection
+            title="Ranking de técnicos com mais atrasos"
+            subtitle={`Sem técnico no relatório: ${unassigned.length} equipamentos, ${unassigned.filter((i) => i.days > 7).length} fora do prazo.`}
+            badge={technicians.length}
+          >
+            <div className="overflow-x-auto">
+              <table className={TABLE_CLASS}>
+                <thead className="bg-slate-50 text-xs text-slate-500">
+                  <tr>
+                    <th>#</th>
+                    <th>Técnico</th>
+                    <th>Franquia</th>
+                    <th className="text-right">Acima de 7 dias</th>
+                    <th className="text-right">Total</th>
+                    <th className="text-right">Acima de 30</th>
+                    <th className="text-right">Maior prazo</th>
+                    <th className="text-right">Média de dias</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {technicians.map((r, i) => (
+                    <tr key={`${r.technician}|${r.franchise}`}>
+                      <td className="font-bold tabular-nums text-slate-500">{i + 1}</td>
+                      <td className="font-semibold text-slate-900">{r.technician}</td>
+                      <td>{r.franchise}</td>
+                      <td className={`text-right font-bold tabular-nums ${r.overdue ? BAND_META.late.text : 'text-slate-500'}`}>{r.overdue}</td>
+                      <td className="text-right tabular-nums">{r.total}</td>
+                      <td className={`text-right font-semibold tabular-nums ${r.fined ? BAND_META.fined.text : 'text-slate-400'}`}>{r.fined}</td>
+                      <td className="text-right tabular-nums">{r.maxDays}</td>
+                      <td className="text-right tabular-nums">{r.avgDays.toFixed(1).replace('.', ',')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </ManagementSection>
+
+          <ManagementSection
+            title="Equipamentos fora do prazo"
+            subtitle="Itens Retirado ou Bad parados há mais de 7 dias."
+            badge={overdue.length}
+          >
+            <div className="overflow-x-auto">
+              <table className={TABLE_CLASS}>
+                <thead className="bg-slate-50 text-xs text-slate-500">
+                  <tr>
+                    <th>Dias</th>
+                    <th>Faixa</th>
+                    <th>Franquia</th>
+                    <th>Situação</th>
+                    <th>Modelo</th>
+                    <th>Série</th>
+                    <th>Técnico</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {overdue.map((i, idx) => {
+                    const band = bandOf(i.days);
+                    return (
+                      <tr key={`${i.serial}-${idx}`}>
+                        <td className={`font-bold tabular-nums ${BAND_META[band].text}`}>{i.days}</td>
+                        <td><BandPill band={band} /></td>
+                        <td className="font-medium text-slate-900">{i.franchise}</td>
+                        <td>{i.status}</td>
+                        <td>{i.model}</td>
+                        <td className="font-mono font-bold text-emerald-800">{i.serial || '—'}</td>
+                        <td>{i.technician || '—'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </ManagementSection>
+        </>
+      )}
     </div>
   );
 };

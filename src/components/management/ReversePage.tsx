@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
-import { Upload } from 'lucide-react';
+import { ArrowLeftRight, CheckCircle2, CircleAlert, Clock3, ShieldAlert } from 'lucide-react';
 import { decodeCsv } from '../../utils/angin';
 import { CLOSED, Order, daysBetween, parseOrders, summarizeByFranchise } from '../../utils/reversas';
+import {
+  BAND_META,
+  ManagementEmptyState,
+  ManagementErrorAlert,
+  ManagementFileMeta,
+  ManagementHero,
+  ManagementImportButton,
+  ManagementSection,
+  ManagementSummaryCard,
+  StatusPill,
+  TABLE_CLASS,
+} from './ManagementUI';
 
 // Última importação, guardada neste navegador até o próximo relatório.
 const STORAGE_KEY = 'hermes:reversas';
@@ -16,6 +28,19 @@ const readSaved = (): Saved => {
     // Armazenamento bloqueado ou conteúdo inválido: começa vazio.
   }
   return { orders: [], fileName: '', importedAt: '' };
+};
+
+const statusTone = (status: string): 'default' | 'late' | 'fined' => {
+  if (status === 'REJEITADA' || status.includes('DIVERG')) return 'fined';
+  if (!CLOSED.includes(status)) return 'late';
+  return 'default';
+};
+
+const statusIcon = (status: string) => {
+  if (status === 'REJEITADA') return ShieldAlert;
+  if (status.includes('DIVERG')) return CircleAlert;
+  if (CLOSED.includes(status)) return CheckCircle2;
+  return Clock3;
 };
 
 export const ReversePage: React.FC = () => {
@@ -47,65 +72,133 @@ export const ReversePage: React.FC = () => {
   const reference = new Date(importedAt).getTime();
   const franchises = summarizeByFranchise(orders, reference);
   const open = orders.filter((o) => !CLOSED.includes(o.status)).sort((a, b) => a.created - b.created);
-  const statuses = [...new Set(orders.map((o) => o.status))];
-  const table = 'w-full whitespace-nowrap text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2';
-  const card = 'overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 text-slate-800';
+  const statuses = [...new Set<string>(orders.map((o) => o.status))];
 
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">Reversas</h1>
-          <p className="text-sm text-slate-600">Cada franquia deve abrir uma ordem de movimentação a cada 7 dias.</p>
-        </div>
-        <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">
-          <Upload className="h-4 w-4" aria-hidden="true" /> Importar CSV
-          <input type="file" accept=".csv" onChange={load} className="sr-only" />
-        </label>
-      </header>
+    <div className="space-y-5">
+      <ManagementHero
+        eyebrow="Gestão · Relatórios"
+        title="Reversas"
+        description="Acompanhamento de ordens de movimentação para o centro de distribuição. Prazo esperado: uma OM a cada 7 dias."
+        icon={ArrowLeftRight}
+        action={<ManagementImportButton onFile={load} />}
+      />
 
-      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
-      {!orders.length && <p className={card}>Importe o relatório de reversas. Ele fica salvo neste navegador até a próxima importação.</p>}
+      {error && <ManagementErrorAlert message={error} />}
 
-      {orders.length > 0 && <>
-        <p className="text-sm text-slate-600">{fileName} · importado em {new Date(importedAt).toLocaleString('pt-BR')}</p>
+      {!orders.length && (
+        <ManagementEmptyState
+          icon={ArrowLeftRight}
+          title="Nenhum relatório de reversas importado"
+          description="Importe o CSV de ordens de movimentação para verificar o prazo desde a última OM e acompanhar as ordens em aberto. O arquivo fica salvo neste navegador."
+        />
+      )}
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {statuses.map((s) => (
-            <div key={s} className={card}><p className="text-xs font-semibold text-slate-500">{s}</p><p className="text-2xl font-semibold">{orders.filter((o) => o.status === s).length}</p></div>
-          ))}
-        </div>
+      {orders.length > 0 && (
+        <>
+          <ManagementFileMeta fileName={fileName} importedAt={importedAt} />
 
-        <section className={card}>
-          <h2 className="font-semibold">Franquias</h2>
-          <table className={table}>
-            <thead><tr><th>Franquia</th><th>Dias desde a última OM</th><th>OMs abertas</th><th>Equipamentos em aberto</th><th>Rejeitadas</th><th>Com divergência</th><th>Total de OMs</th></tr></thead>
-            <tbody>
-              {franchises.map((f) => (
-                <tr key={f.franchise} className="border-t border-slate-200">
-                  <td>{f.franchise}</td>
-                  <td className={`font-semibold ${f.sinceLast === null || f.sinceLast > 7 ? 'text-rose-600' : 'text-emerald-700'}`}>{f.sinceLast ?? 'Sem OM válida'}</td>
-                  <td>{f.open}</td><td>{f.openUnits}</td><td>{f.rejected}</td><td>{f.divergent}</td><td>{f.total}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+          <section aria-label="Resumo de status das reversas" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {statuses.map((s) => {
+              const count = orders.filter((o) => o.status === s).length;
+              return (
+                <ManagementSummaryCard
+                  key={s}
+                  label={s}
+                  value={count}
+                  note={`${Math.round((count / orders.length) * 100)}% das OMs`}
+                  icon={statusIcon(s)}
+                  tone={statusTone(s)}
+                />
+              );
+            })}
+          </section>
 
-        <section className={card}>
-          <h2 className="font-semibold">Ordens em aberto ({open.length})</h2>
-          <table className={table}>
-            <thead><tr><th>OM</th><th>Franquia</th><th>Status</th><th>Tipo</th><th>Quantidade</th><th>Dias desde a criação</th></tr></thead>
-            <tbody>
-              {open.map((o) => (
-                <tr key={o.id} className="border-t border-slate-200">
-                  <td>{o.id}</td><td>{o.franchise}</td><td>{o.status}</td><td>{o.type}</td><td>{o.quantity}</td><td className="font-semibold">{daysBetween(o.created, reference)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      </>}
+          <ManagementSection
+            title="Franquias"
+            subtitle="Ordenadas pelo maior tempo desde a última OM válida (rejeitadas não entram na contagem)."
+            badge={franchises.length}
+          >
+            <div className="overflow-x-auto">
+              <table className={TABLE_CLASS}>
+                <thead className="bg-slate-50 text-xs text-slate-500">
+                  <tr>
+                    <th>Franquia</th>
+                    <th className="text-right">Dias desde a última OM</th>
+                    <th className="text-right">OMs abertas</th>
+                    <th className="text-right">Equipamentos em aberto</th>
+                    <th className="text-right">Rejeitadas</th>
+                    <th className="text-right">Com divergência</th>
+                    <th className="text-right">Total de OMs</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {franchises.map((f) => {
+                    const late = f.sinceLast === null || f.sinceLast > 7;
+                    return (
+                      <tr key={f.franchise}>
+                        <td className="font-semibold text-slate-900">{f.franchise}</td>
+                        <td className="text-right">
+                          {f.sinceLast === null ? (
+                            <StatusPill label="Sem OM válida" tone="danger" />
+                          ) : (
+                            <span className={`font-bold tabular-nums ${late ? BAND_META.fined.text : BAND_META.onTime.text}`}>
+                              {f.sinceLast}
+                            </span>
+                          )}
+                        </td>
+                        <td className={`text-right font-semibold tabular-nums ${f.open ? BAND_META.late.text : 'text-slate-400'}`}>{f.open}</td>
+                        <td className="text-right tabular-nums">{f.openUnits}</td>
+                        <td className={`text-right font-semibold tabular-nums ${f.rejected ? BAND_META.fined.text : 'text-slate-400'}`}>{f.rejected}</td>
+                        <td className={`text-right font-semibold tabular-nums ${f.divergent ? BAND_META.severe.text : 'text-slate-400'}`}>{f.divergent}</td>
+                        <td className="text-right font-bold tabular-nums text-slate-900">{f.total}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </ManagementSection>
+
+          <ManagementSection
+            title="Ordens em aberto"
+            subtitle="Ordens que ainda não estão fechadas, fechadas com divergência ou rejeitadas."
+            badge={open.length}
+          >
+            <div className="overflow-x-auto">
+              <table className={TABLE_CLASS}>
+                <thead className="bg-slate-50 text-xs text-slate-500">
+                  <tr>
+                    <th>OM</th>
+                    <th>Franquia</th>
+                    <th>Status</th>
+                    <th>Tipo</th>
+                    <th className="text-right">Quantidade</th>
+                    <th className="text-right">Dias desde a criação</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {open.map((o) => {
+                    const days = daysBetween(o.created, reference);
+                    return (
+                      <tr key={o.id}>
+                        <td className="font-mono font-bold text-emerald-800">{o.id}</td>
+                        <td className="font-medium text-slate-900">{o.franchise}</td>
+                        <td><StatusPill label={o.status} tone="warn" /></td>
+                        <td>{o.type}</td>
+                        <td className="text-right tabular-nums">{o.quantity}</td>
+                        <td className={`text-right font-bold tabular-nums ${days > 7 ? BAND_META.fined.text : BAND_META.onTime.text}`}>
+                          {days}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </ManagementSection>
+        </>
+      )}
     </div>
   );
 };
