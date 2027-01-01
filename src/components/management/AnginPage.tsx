@@ -8,6 +8,7 @@ import {
   ManagementEmptyState,
   ManagementErrorAlert,
   ManagementFileMeta,
+  ManagementFilterBar,
   ManagementHero,
   ManagementImportButton,
   ManagementSection,
@@ -84,6 +85,8 @@ export const AnginPage: React.FC = () => {
   const [saved, setSaved] = useState<Saved>(readSaved);
   const { items, fileName, importedAt } = saved;
   const [error, setError] = useState('');
+  const [franchiseFilter, setFranchiseFilter] = useState('Todas');
+  const [search, setSearch] = useState('');
 
   const load = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -95,6 +98,8 @@ export const AnginPage: React.FC = () => {
       if (!parsed.length) throw new Error('O arquivo não tem equipamentos.');
       const next = { items: parsed, fileName: file.name, importedAt: new Date().toISOString() };
       setSaved(next);
+      setFranchiseFilter('Todas');
+      setSearch('');
       setError('');
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -106,13 +111,24 @@ export const AnginPage: React.FC = () => {
     }
   };
 
-  const ranking = rankFranchises(items);
-  const technicians = rankTechnicians(items);
-  const unassigned = items.filter((i) => !i.technician.trim());
-  const overdue = items.filter((i) => i.days > 7).sort((a, b) => b.days - a.days);
-  const onTimeCount = items.filter((i) => i.days <= 7).length;
-  const lateAndSevereCount = items.filter((i) => i.days > 7 && i.days <= 30).length;
-  const finedCount = items.filter((i) => i.days > 30).length;
+  const allFranchises = [...new Set<string>(items.map((i) => i.franchise))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const normalizedSearch = search.trim().toLocaleLowerCase('pt-BR');
+  const filteredItems = items.filter((i) => {
+    if (franchiseFilter !== 'Todas' && i.franchise !== franchiseFilter) return false;
+    if (!normalizedSearch) return true;
+    return `${i.franchise} ${i.technician} ${i.model} ${i.serial} ${i.status}`
+      .toLocaleLowerCase('pt-BR')
+      .includes(normalizedSearch);
+  });
+
+  const ranking = rankFranchises(filteredItems);
+  const technicians = rankTechnicians(filteredItems);
+  const unassigned = filteredItems.filter((i) => !i.technician.trim());
+  const overdue = filteredItems.filter((i) => i.days > 7).sort((a, b) => b.days - a.days);
+  const onTimeCount = filteredItems.filter((i) => i.days <= 7).length;
+  const lateAndSevereCount = filteredItems.filter((i) => i.days > 7 && i.days <= 30).length;
+  const finedCount = filteredItems.filter((i) => i.days > 30).length;
+  const onTimePct = filteredItems.length ? Math.floor((onTimeCount / filteredItems.length) * 100) : 0;
 
   return (
     <div className="space-y-5">
@@ -138,12 +154,22 @@ export const AnginPage: React.FC = () => {
         <>
           <ManagementFileMeta fileName={fileName} importedAt={importedAt} />
 
+          <ManagementFilterBar
+            searchId="angin-search"
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar por franquia, técnico, modelo, série…"
+            franchises={allFranchises}
+            selectedFranchise={franchiseFilter}
+            onFranchiseChange={setFranchiseFilter}
+          />
+
           <section aria-label="Resumo do relatório Angin" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <ManagementSummaryCard label="Retirado e Bad" value={items.length} note={`${ranking.length} franquia(s)`} icon={BarChart3} />
+            <ManagementSummaryCard label="Retirado e Bad" value={filteredItems.length} note={`${ranking.length} franquia(s)`} icon={BarChart3} />
             <ManagementSummaryCard
               label="No prazo (≤ 7d)"
               value={onTimeCount}
-              note={`${Math.floor((onTimeCount / items.length) * 100)}% do total`}
+              note={`${onTimePct}% do total`}
               icon={CheckCircle2}
             />
             <ManagementSummaryCard

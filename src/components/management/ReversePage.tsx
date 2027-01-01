@@ -7,6 +7,7 @@ import {
   ManagementEmptyState,
   ManagementErrorAlert,
   ManagementFileMeta,
+  ManagementFilterBar,
   ManagementHero,
   ManagementImportButton,
   ManagementSection,
@@ -46,6 +47,8 @@ const statusIcon = (status: string) => {
 export const ReversePage: React.FC = () => {
   const [saved, setSaved] = useState<Saved>(readSaved);
   const [error, setError] = useState('');
+  const [franchiseFilter, setFranchiseFilter] = useState('Todas');
+  const [search, setSearch] = useState('');
   const { orders, fileName, importedAt } = saved;
 
   const load = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,6 +60,8 @@ export const ReversePage: React.FC = () => {
       if (!parsed.length) throw new Error('O arquivo não tem ordens de movimentação.');
       const next = { orders: parsed, fileName: file.name, importedAt: new Date().toISOString() };
       setSaved(next);
+      setFranchiseFilter('Todas');
+      setSearch('');
       setError('');
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -68,11 +73,21 @@ export const ReversePage: React.FC = () => {
     }
   };
 
+  const allFranchises = [...new Set<string>(orders.map((o) => o.franchise))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const normalizedSearch = search.trim().toLocaleLowerCase('pt-BR');
+  const filteredOrders = orders.filter((o) => {
+    if (franchiseFilter !== 'Todas' && o.franchise !== franchiseFilter) return false;
+    if (!normalizedSearch) return true;
+    return `${o.id} ${o.franchise} ${o.status} ${o.type}`
+      .toLocaleLowerCase('pt-BR')
+      .includes(normalizedSearch);
+  });
+
   // Os prazos são contados até a data da importação.
   const reference = new Date(importedAt).getTime();
-  const franchises = summarizeByFranchise(orders, reference);
-  const open = orders.filter((o) => !CLOSED.includes(o.status)).sort((a, b) => a.created - b.created);
-  const statuses = [...new Set<string>(orders.map((o) => o.status))];
+  const franchises = summarizeByFranchise(filteredOrders, reference);
+  const open = filteredOrders.filter((o) => !CLOSED.includes(o.status)).sort((a, b) => a.created - b.created);
+  const statuses = [...new Set<string>(filteredOrders.map((o) => o.status))];
 
   return (
     <div className="space-y-5">
@@ -98,15 +113,25 @@ export const ReversePage: React.FC = () => {
         <>
           <ManagementFileMeta fileName={fileName} importedAt={importedAt} />
 
+          <ManagementFilterBar
+            searchId="reversas-search"
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar por OM, franquia, status, tipo…"
+            franchises={allFranchises}
+            selectedFranchise={franchiseFilter}
+            onFranchiseChange={setFranchiseFilter}
+          />
+
           <section aria-label="Resumo de status das reversas" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {statuses.map((s) => {
-              const count = orders.filter((o) => o.status === s).length;
+              const count = filteredOrders.filter((o) => o.status === s).length;
               return (
                 <ManagementSummaryCard
                   key={s}
                   label={s}
                   value={count}
-                  note={`${Math.round((count / orders.length) * 100)}% das OMs`}
+                  note={`${filteredOrders.length ? Math.round((count / filteredOrders.length) * 100) : 0}% das OMs`}
                   icon={statusIcon(s)}
                   tone={statusTone(s)}
                 />

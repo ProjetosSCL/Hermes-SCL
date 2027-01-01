@@ -7,6 +7,7 @@ import {
   ManagementEmptyState,
   ManagementErrorAlert,
   ManagementFileMeta,
+  ManagementFilterBar,
   ManagementHero,
   ManagementImportButton,
   ManagementSection,
@@ -46,6 +47,8 @@ const statusIcon = (status: string) =>
 export const StockPosPage: React.FC = () => {
   const [saved, setSaved] = useState<Saved>(readSaved);
   const [error, setError] = useState('');
+  const [franchiseFilter, setFranchiseFilter] = useState('Todas');
+  const [search, setSearch] = useState('');
   const { items, fileName, importedAt } = saved;
 
   const load = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,6 +61,8 @@ export const StockPosPage: React.FC = () => {
       // Guarda só as colunas usadas na tela.
       const next = { items: parsed, fileName: file.name, importedAt: new Date().toISOString() };
       setSaved(next);
+      setFranchiseFilter('Todas');
+      setSearch('');
       setError('');
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -69,10 +74,20 @@ export const StockPosPage: React.FC = () => {
     }
   };
 
-  const statuses = countBy(items, (i) => i.status);
-  const franchises = countBy(items, (i) => i.franchise);
-  const models = countBy(items.filter((i) => i.status === 'GOOD'), (i) => i.model);
-  const overdue = items.filter((i) => WITH_DEADLINE.includes(i.status) && i.days > 7).sort((a, b) => b.days - a.days);
+  const allFranchises = [...new Set<string>(items.map((i) => i.franchise))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const normalizedSearch = search.trim().toLocaleLowerCase('pt-BR');
+  const filteredItems = items.filter((i) => {
+    if (franchiseFilter !== 'Todas' && i.franchise !== franchiseFilter) return false;
+    if (!normalizedSearch) return true;
+    return `${i.franchise} ${i.technician} ${i.model} ${i.serial} ${i.status}`
+      .toLocaleLowerCase('pt-BR')
+      .includes(normalizedSearch);
+  });
+
+  const statuses = countBy(filteredItems, (i) => i.status);
+  const franchises = countBy(filteredItems, (i) => i.franchise);
+  const models = countBy(filteredItems.filter((i) => i.status === 'GOOD'), (i) => i.model);
+  const overdue = filteredItems.filter((i) => WITH_DEADLINE.includes(i.status) && i.days > 7).sort((a, b) => b.days - a.days);
 
   return (
     <div className="space-y-5">
@@ -98,14 +113,24 @@ export const StockPosPage: React.FC = () => {
         <>
           <ManagementFileMeta fileName={fileName} importedAt={importedAt} />
 
+          <ManagementFilterBar
+            searchId="stock-pos-search"
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Buscar por franquia, modelo, série, técnico…"
+            franchises={allFranchises}
+            selectedFranchise={franchiseFilter}
+            onFranchiseChange={setFranchiseFilter}
+          />
+
           <section aria-label="Resumo do estoque POS" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            <ManagementSummaryCard label="Total de equipamentos" value={items.length} note={`${franchises.length} franquia(s)`} icon={Boxes} />
+            <ManagementSummaryCard label="Total de equipamentos" value={filteredItems.length} note={`${franchises.length} franquia(s)`} icon={Boxes} />
             {statuses.map(([name, total]) => (
               <ManagementSummaryCard
                 key={name}
                 label={name}
                 value={total}
-                note={`${Math.round((total / items.length) * 100)}% do estoque`}
+                note={`${filteredItems.length ? Math.round((total / filteredItems.length) * 100) : 0}% do estoque`}
                 icon={statusIcon(name)}
                 tone={statusTone(name)}
               />
@@ -137,7 +162,7 @@ export const StockPosPage: React.FC = () => {
                         <td className="font-semibold text-slate-900">{name}</td>
                         {statuses.map(([s]) => (
                           <td key={s} className="text-right tabular-nums">
-                            {items.filter((i) => i.franchise === name && i.status === s).length}
+                            {filteredItems.filter((i) => i.franchise === name && i.status === s).length}
                           </td>
                         ))}
                         <td className="text-right font-bold tabular-nums text-slate-900">{total}</td>

@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { CircleAlert, FileSpreadsheet, Upload } from 'lucide-react';
+import { CircleAlert, FileSpreadsheet, Search, Upload } from 'lucide-react';
 
 export type DelayBand = 'onTime' | 'late' | 'severe' | 'fined';
 
@@ -198,6 +198,69 @@ export const ManagementFileMeta: React.FC<{ fileName: string; importedAt: string
     <span className="truncate font-semibold text-slate-800">{fileName}</span>
     <span aria-hidden="true">·</span>
     <span>Importado em {new Date(importedAt).toLocaleString('pt-BR')}</span>
+  </div>
+);
+
+export const shortFranchiseLabel = (name: string) =>
+  name.replace(/\s+FRANQUIA$/i, '').replace(/^FRANQUIA\s+/i, '').trim() || name;
+
+export const ManagementFilterBar: React.FC<{
+  search: string;
+  onSearchChange: (value: string) => void;
+  searchPlaceholder: string;
+  franchises: string[];
+  selectedFranchise: string;
+  onFranchiseChange: (value: string) => void;
+  searchId: string;
+}> = ({
+  search,
+  onSearchChange,
+  searchPlaceholder,
+  franchises,
+  selectedFranchise,
+  onFranchiseChange,
+  searchId,
+}) => (
+  <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+    <div className="relative w-full xl:w-80 xl:shrink-0">
+      <label htmlFor={searchId} className="sr-only">
+        {searchPlaceholder}
+      </label>
+      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+      <input
+        id={searchId}
+        type="search"
+        value={search}
+        onChange={(e) => onSearchChange(e.target.value)}
+        placeholder={searchPlaceholder}
+        className="h-11 w-full rounded-full border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 shadow-sm transition-[border-color,box-shadow] placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+      />
+    </div>
+
+    <div className="max-w-full overflow-x-auto pb-1 xl:pb-0">
+      <div
+        role="group"
+        aria-label="Filtrar por franquia"
+        className="inline-flex min-w-max items-center gap-1 rounded-full border border-white/90 bg-white/70 p-1 shadow-sm backdrop-blur-xl"
+      >
+        {['Todas', ...franchises].map((franchise) => {
+          const active = selectedFranchise === franchise;
+          return (
+            <button
+              key={franchise}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onFranchiseChange(franchise)}
+              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                active ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
+              }`}
+            >
+              {franchise === 'Todas' ? 'Todas' : shortFranchiseLabel(franchise)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   </div>
 );
 
