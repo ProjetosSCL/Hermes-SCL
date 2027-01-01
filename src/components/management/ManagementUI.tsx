@@ -201,8 +201,38 @@ export const ManagementFileMeta: React.FC<{ fileName: string; importedAt: string
   </div>
 );
 
-export const shortFranchiseLabel = (name: string) =>
-  name.replace(/\s+FRANQUIA$/i, '').replace(/^FRANQUIA\s+/i, '').trim() || name;
+const SMALL_WORDS = new Set(['de', 'do', 'da', 'dos', 'das', 'e']);
+
+const CITY_DISPLAY_OVERRIDES: Record<string, string> = {
+  'limoeiro do norte': 'Limoeiro',
+  'joao camara': 'João Câmara',
+  'joão câmara': 'João Câmara',
+};
+
+const toTitleCase = (value: string) =>
+  value
+    .toLocaleLowerCase('pt-BR')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word, index) =>
+      index > 0 && SMALL_WORDS.has(word)
+        ? word
+        : word.charAt(0).toLocaleUpperCase('pt-BR') + word.slice(1),
+    )
+    .join(' ');
+
+export const shortFranchiseLabel = (name: string) => {
+  const cleaned = name
+    .replace(/\s+FRANQUIA$/i, '')
+    .replace(/^FRANQUIA\s+/i, '')
+    .replace(/^[A-Z]{2}\s*[-–/]\s*/i, '')
+    .trim();
+  const normalized = cleaned
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR');
+  return CITY_DISPLAY_OVERRIDES[normalized] ?? (toTitleCase(cleaned) || name);
+};
 
 export const ManagementFilterBar: React.FC<{
   search: string;
@@ -222,7 +252,7 @@ export const ManagementFilterBar: React.FC<{
   searchId,
 }) => (
   <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-    <div className="relative w-full xl:w-80 xl:shrink-0">
+    <div className="relative w-full xl:w-72 xl:shrink-0">
       <label htmlFor={searchId} className="sr-only">
         {searchPlaceholder}
       </label>
@@ -237,11 +267,11 @@ export const ManagementFilterBar: React.FC<{
       />
     </div>
 
-    <div className="max-w-full overflow-x-auto pb-1 xl:pb-0">
+    <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <div
         role="group"
         aria-label="Filtrar por franquia"
-        className="inline-flex min-w-max items-center gap-1 rounded-full border border-white/90 bg-white/70 p-1 shadow-sm backdrop-blur-xl"
+        className="inline-flex min-w-max items-center gap-0.5 rounded-full border border-white/90 bg-white/70 p-1 shadow-sm backdrop-blur-xl"
       >
         {['Todas', ...franchises].map((franchise) => {
           const active = selectedFranchise === franchise;
@@ -251,7 +281,7 @@ export const ManagementFilterBar: React.FC<{
               type="button"
               aria-pressed={active}
               onClick={() => onFranchiseChange(franchise)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                 active ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
               }`}
             >
