@@ -1634,9 +1634,10 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
 
                 {/* Coluna 2: composição dos % */}
                 <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-3.5 shadow-sm flex flex-col">
-                  <p className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <Percent className="w-4 h-4 text-emerald-700" /> Composição dos % de Remuneração Conquistados
-                  </p>
+                  <h2 className="text-lg leading-tight text-slate-900 flex items-center gap-2">
+                    <Percent className="w-4 h-4 shrink-0 text-emerald-700" />
+                    <span>Composição dos % de Remuneração Conquistados</span>
+                  </h2>
                   <div className="border-t border-slate-100" />
                   {!selCalc && <p className="text-sm text-slate-500">Calculando...</p>}
                   {selCalc && !selOk && (
@@ -1686,9 +1687,10 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                 {/* Coluna 3: demonstrativo */}
                 <div className="relative overflow-hidden rounded-[28px] bg-[#003317] p-6 text-white space-y-4 shadow-[0_18px_44px_rgba(0,51,23,.18)] flex flex-col">
                   <div className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
-                  <p className="relative text-base font-bold text-[#87FF4B] flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-[#87FF4B]" aria-hidden="true" /> Demonstrativo Financeiro do Angel
-                  </p>
+                  <h2 className="relative text-lg leading-tight text-[#87FF4B] flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 shrink-0 text-[#87FF4B]" aria-hidden="true" />
+                    <span>Demonstrativo Financeiro do Angel</span>
+                  </h2>
                   <div className="relative border-t border-white/15" />
                   {selOk ? (
                     <div className="relative space-y-2.5">
@@ -1720,9 +1722,9 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
               {selDraft && (
                 <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <p className="text-base font-bold text-slate-900">
+                    <h2 className="text-lg leading-tight text-slate-900">
                       Lançamento de {MESES[month - 1]}/{year} — {selAngel.name}
-                    </p>
+                    </h2>
                     {selSaved ? (
                       <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Lançado</span>
                     ) : (
@@ -1801,9 +1803,9 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
 
               {/* Resumo do mês */}
               <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
-                <p className="text-base font-bold text-slate-900">
+                <h2 className="text-lg leading-tight text-slate-900">
                   Resumo de {MESES[month - 1]}/{year}
-                </p>
+                </h2>
                 <p className="text-sm text-slate-500 mt-0.5 mb-4">
                   Variável calculado: <b className="text-slate-800">{brl(totalVariavelMes)}</b> • {angelsComCalculoOk} de {greenAngels.length} Angels com dados completos.
                   Clique numa linha para abrir o extrato.
@@ -1866,9 +1868,10 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-sm">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <p className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Calculator className="w-4 h-4 text-emerald-700" /> Simulação em Tempo Real
-              </p>
+              <h2 className="text-lg leading-tight text-slate-900 flex items-center gap-2">
+                <Calculator className="w-4 h-4 shrink-0 text-emerald-700" />
+                <span>Simulação em Tempo Real</span>
+              </h2>
               <button
                 onClick={loadSimFromReal}
                 className="flex items-center gap-1.5 px-3.5 py-1.5 border border-slate-200 hover:bg-slate-50 rounded-full text-xs font-bold text-slate-700 transition-colors cursor-pointer"
@@ -1905,9 +1908,10 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
 
           <div className="relative overflow-hidden rounded-[28px] bg-[#003317] p-6 text-white space-y-4 shadow-[0_18px_44px_rgba(0,51,23,.18)] flex flex-col">
             <div className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
-            <p className="relative text-base font-bold text-[#87FF4B] flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-[#87FF4B]" aria-hidden="true" /> Resultado da simulação
-            </p>
+            <h2 className="relative text-lg leading-tight text-[#87FF4B] flex items-center gap-2">
+              <DollarSign className="w-4 h-4 shrink-0 text-[#87FF4B]" aria-hidden="true" />
+              <span>Resultado da simulação</span>
+            </h2>
             <div className="relative border-t border-white/15" />
             {simResult.problem ? (
               <p className="relative rounded-2xl border border-[#FFE08A]/30 bg-white/10 px-4 py-3 text-sm text-[#FFE08A] flex items-start gap-2">

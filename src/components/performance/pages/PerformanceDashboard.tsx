@@ -289,10 +289,10 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
       {/* Alertas */}
       <section data-st="card" aria-labelledby="hm-insights" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 id="hm-insights" className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900">
-            <Sparkles className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            Alertas e insights operacionais
-          </h3>
+          <h2 id="hm-insights" className="flex items-center gap-2 text-lg leading-tight text-slate-900">
+            <Sparkles className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            <span>Alertas e insights operacionais</span>
+          </h2>
           <button type="button" onClick={() => onNavigatePage("ia_performance")} className="flex flex-shrink-0 items-center gap-1 text-sm font-bold text-emerald-700 hover:underline">
             Abrir assistente <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -326,10 +326,10 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
         <section data-st="card" aria-labelledby="hm-rk-angels" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 id="hm-rk-angels" className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900">
-                <Award className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                Produtividade dos Angels
-              </h3>
+              <h2 id="hm-rk-angels" className="flex items-center gap-2 text-lg leading-tight text-slate-900">
+                <Award className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <span>Produtividade dos Angels</span>
+              </h2>
               <p className="mt-0.5 text-xs text-slate-500">OS concluídas · {period.label.toLowerCase()}</p>
             </div>
             <button type="button" onClick={() => onNavigatePage("rankings")} className="flex-shrink-0 text-sm font-bold text-emerald-700 hover:underline">
@@ -375,10 +375,10 @@ export const PerformanceDashboard: React.FC<PerformanceDashboardProps> = ({
         <section data-st="card" aria-labelledby="hm-rk-fran" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 id="hm-rk-fran" className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900">
-                <Building2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-                Franquias SCL
-              </h3>
+              <h2 id="hm-rk-fran" className="flex items-center gap-2 text-lg leading-tight text-slate-900">
+                <Building2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <span>Franquias SCL</span>
+              </h2>
               <p className="mt-0.5 text-xs text-slate-500">Volume mensal de OS e conformidade dos indicadores</p>
             </div>
             <button type="button" onClick={() => onNavigatePage("rankings")} className="flex-shrink-0 text-sm font-bold text-emerald-700 hover:underline">

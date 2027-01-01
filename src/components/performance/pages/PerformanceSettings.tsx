@@ -159,7 +159,7 @@ export const PerformanceSettings: React.FC = () => {
   };
 
   const cartao = "space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
-  const titulo = "flex items-center gap-2 border-b border-slate-100 pb-3 text-[15px] font-extrabold text-slate-900";
+  const titulo = "flex items-center gap-2 border-b border-slate-100 pb-3 text-lg leading-tight text-slate-900";
 
   return (
     <div className="space-y-6">
@@ -179,20 +179,20 @@ export const PerformanceSettings: React.FC = () => {
 
       <form onSubmit={salvar} noValidate className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
         <section className={cartao} aria-labelledby="hm-cfg-metas">
-          <h3 id="hm-cfg-metas" className={titulo}>
-            <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            Metas padrão das franquias
-          </h3>
+          <h2 id="hm-cfg-metas" className={titulo}>
+            <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            <span>Metas padrão das franquias</span>
+          </h2>
           <Campo id="hm-cfg-stone" label={`Meta TMA Stone (${sinal(base.tmaStoneLowerIsBetter)})`} value={v.tmaStone} onChange={set("tmaStone")} disabled={!isAdmin} sufixo="h" invalido={invalido("tmaStone")} />
           <Campo id="hm-cfg-ton" label={`Meta TMA Ton (${sinal(base.tmaTonLowerIsBetter)})`} value={v.tmaTon} onChange={set("tmaTon")} disabled={!isAdmin} sufixo="h" invalido={invalido("tmaTon")} />
           <Campo id="hm-cfg-ciclo" label={`Meta Ciclo de Triagem (${sinal(base.cicloLowerIsBetter)})`} value={v.ciclo} onChange={set("ciclo")} disabled={!isAdmin} sufixo="h" invalido={invalido("ciclo")} />
         </section>
 
         <section className={cartao} aria-labelledby="hm-cfg-regras">
-          <h3 id="hm-cfg-regras" className={titulo}>
-            <Database className="h-4 w-4 text-emerald-600" aria-hidden="true" />
-            Repasse e rebate SCL
-          </h3>
+          <h2 id="hm-cfg-regras" className={titulo}>
+            <Database className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+            <span>Repasse e rebate SCL</span>
+          </h2>
           <Campo
             id="hm-cfg-deducao"
             label="Dedução do pool de bônus sobre o rebate bruto"
