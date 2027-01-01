@@ -251,8 +251,8 @@ export const ManagementFilterBar: React.FC<{
   onFranchiseChange,
   searchId,
 }) => (
-  <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-    <div className="relative w-full xl:w-72 xl:shrink-0">
+  <div className="flex flex-col gap-3 xl:grid xl:grid-cols-[18rem_minmax(0,1fr)_18rem] xl:items-center">
+    <div className="relative w-full xl:w-72">
       <label htmlFor={searchId} className="sr-only">
         {searchPlaceholder}
       </label>
@@ -267,11 +267,11 @@ export const ManagementFilterBar: React.FC<{
       />
     </div>
 
-    <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="flex justify-center xl:min-w-0">
       <div
         role="group"
         aria-label="Filtrar por franquia"
-        className="inline-flex min-w-max items-center gap-0.5 rounded-full border border-white/90 bg-white/70 p-1 shadow-sm backdrop-blur-xl"
+        className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-white/90 bg-white/90 p-1 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {['Todas', ...franchises].map((franchise) => {
           const active = selectedFranchise === franchise;
@@ -282,7 +282,7 @@ export const ManagementFilterBar: React.FC<{
               aria-pressed={active}
               onClick={() => onFranchiseChange(franchise)}
               className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
-                active ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'
+                active ? 'bg-emerald-800 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               {franchise === 'Todas' ? 'Todas' : shortFranchiseLabel(franchise)}
@@ -291,6 +291,8 @@ export const ManagementFilterBar: React.FC<{
         })}
       </div>
     </div>
+
+    <div className="hidden xl:block" aria-hidden="true" />
   </div>
 );
 
