@@ -149,7 +149,7 @@ const STATUS_TEXT: Record<string, string> = {
 };
 
 const inputCls =
-  "w-full bg-white border border-slate-200 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "min-h-10 w-full bg-white border border-slate-200 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20";
 
 const Badge: React.FC<{ ok: boolean | null; label: string }> = ({ ok, label }) => {
   if (ok === null) {
@@ -912,30 +912,30 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
 
   const linhaClara = (rotulo: string, valor: React.ReactNode, destaque = false) => (
     <div
-      className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-xs ${
+      className={`flex items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-sm ${
         destaque ? "bg-emerald-50 border border-emerald-200" : "bg-slate-50"
       }`}
     >
-      <span className={destaque ? "font-bold text-emerald-800" : "text-slate-500"}>{rotulo}</span>
+      <span className={destaque ? "font-bold text-emerald-800" : "font-medium text-slate-600"}>{rotulo}</span>
       <span className="font-mono font-bold text-slate-900">{valor}</span>
     </div>
   );
   const linhaResumo = (rotulo: string, valor: React.ReactNode, cor = "text-white") => (
-    <div className="flex items-center justify-between text-xs">
+    <div className="flex items-center justify-between gap-3 text-sm">
       <span className="text-[#C7E8C8]">{rotulo}</span>
       <span className={`font-mono font-bold ${cor}`}>{valor}</span>
     </div>
   );
   const pilula = (ok: boolean | null, vale: number) =>
     ok === null ? (
-      <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">—</span>
+      <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-500">—</span>
     ) : ok ? (
-      <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 inline-flex items-center gap-1">
-        <CheckCircle2 className="w-3.5 h-3.5" /> +{pctStr(vale)}%
+      <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 inline-flex items-center gap-1">
+        <CheckCircle2 className="w-4 h-4" /> +{pctStr(vale)}%
       </span>
     ) : (
-      <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-700 inline-flex items-center gap-1">
-        <XCircle className="w-3.5 h-3.5" /> 0%
+      <span className="text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-700 inline-flex items-center gap-1">
+        <XCircle className="w-4 h-4" /> 0%
       </span>
     );
 
@@ -1048,31 +1048,31 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
 
       <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <div role="tablist" aria-label="Seções de remuneração" className="inline-flex min-w-max items-center gap-1 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm">
-          {subTab("EXTRATO", "Extrato Individual", <UserCheck className="w-3.5 h-3.5" />)}
-          {subTab("SIMULACAO", "Simulação em Tempo Real", <Calculator className="w-3.5 h-3.5" />)}
-          {subTab("FRANQUIAS", "Franquias & Rebate", <Building2 className="w-3.5 h-3.5" />)}
+          {subTab("EXTRATO", "Extrato Individual", <UserCheck className="w-4 h-4" />)}
+          {subTab("SIMULACAO", "Simulação em Tempo Real", <Calculator className="w-4 h-4" />)}
+          {subTab("FRANQUIAS", "Franquias & Rebate", <Building2 className="w-4 h-4" />)}
           {onIrParaCamisa10 && (
             <button
               type="button"
               onClick={onIrParaCamisa10}
               title="O cadastro e a aprovação das indicações ficam na aba Camisa 10"
-              className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-bold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
             >
-              <Shirt className="w-3.5 h-3.5" />
+              <Shirt className="w-4 h-4" />
               Camisa 10 ↗
             </button>
           )}
-          {subTab("REGRAS", "Regras e Metas", <Sliders className="w-3.5 h-3.5" />)}
+          {subTab("REGRAS", "Regras e Metas", <Sliders className="w-4 h-4" />)}
         </div>
       </div>
 
       {/* Barra de seleção: Angel + período */}
       {tab !== "FRANQUIAS" && (
-      <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200 rounded-2xl px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
         {(tab === "EXTRATO" || tab === "SIMULACAO") && greenAngels.length > 0 ? (
-          <div className="flex items-center gap-3 flex-1">
-            <span className="text-xs font-bold text-slate-600 flex items-center gap-1.5 whitespace-nowrap">
-              <UserCheck className="w-4 h-4 text-emerald-600" />
+          <div className="flex flex-wrap items-center gap-3 flex-1">
+            <span className="text-sm font-bold text-slate-700 flex items-center gap-2 whitespace-nowrap">
+              <UserCheck className="w-4 h-4 text-emerald-700" />
               {tab === "EXTRATO" ? "Selecionar Angel para Visualizar Extrato:" : "Selecionar Angel para Simular:"}
             </span>
             <select
@@ -1560,54 +1560,55 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
             <>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 {/* Coluna 1: perfil */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-5 space-y-4">
-                  <div className="flex items-center gap-3">
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-5 shadow-sm">
+                  <div className="flex items-center gap-3.5">
                     {selAngel.avatarUrl ? (
-                      <img src={selAngel.avatarUrl} alt={selAngel.name} className="w-14 h-14 rounded-full object-cover border-2 border-emerald-400" />
+                      <img src={selAngel.avatarUrl} alt={selAngel.name} className="w-16 h-16 rounded-full object-cover border-2 border-emerald-400 shrink-0" />
                     ) : (
-                      <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 border-2 border-emerald-400 flex items-center justify-center text-lg font-black">
+                      <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-800 border-2 border-emerald-400 flex items-center justify-center text-xl font-bold shrink-0">
                         {iniciais(selAngel.name)}
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-base font-black text-slate-900">{selAngel.name}</p>
+                        <p className="text-lg font-bold leading-tight text-slate-900">{selAngel.name}</p>
                         {selWa && (
                           <a
                             href={selWa}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-[10px] font-extrabold"
+                            className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-full text-xs font-bold transition-colors"
                           >
-                            <MessageCircle className="w-3 h-3" /> WhatsApp
+                            <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                           </a>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                        <FranchiseAvatar name={selAngel.franchiseName} url={fotoDaFranquia(selAngel.franchiseName)} size={18} />
+                      <p className="mt-1 text-xs font-medium text-slate-600 flex items-center gap-1.5">
+                        <FranchiseAvatar name={selAngel.franchiseName} url={fotoDaFranquia(selAngel.franchiseName)} size={20} />
                         {selAngel.franchiseName} • {selAngel.jobTitle || "Green Angel"}
                       </p>
-                      <span className="inline-block mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
+                      <span className="inline-block mt-2 text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                         {selPadrao}
                       </span>
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2">
+                  <label className="flex items-center gap-2.5 cursor-pointer">
                     <input
                       type="checkbox"
+                      className="h-4 w-4 accent-emerald-700"
                       checked={selReverse}
                       disabled={!selCalc}
                       onChange={(e) => toggleReverse(selAngel, e.target.checked)}
                     />
-                    <span className="text-xs font-bold text-slate-700">Faz logística reversa</span>
+                    <span className="text-sm font-bold text-slate-800">Faz logística reversa</span>
                   </label>
 
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-                    <p className="text-[11px] font-extrabold text-emerald-800 flex items-center gap-1.5">
-                      <Shirt className="w-3.5 h-3.5" /> Kit de Uniforme & EPIs Cadastrados:
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <p className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                      <Shirt className="w-4 h-4" /> Kit de Uniforme & EPIs Cadastrados:
                     </p>
-                    <div className="grid grid-cols-4 gap-1.5 mt-2">
+                    <div className="grid grid-cols-4 gap-2 mt-2.5">
                       {(
                         [
                           ["Jaqueta", selEq?.jaqueta],
@@ -1616,15 +1617,15 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                           ["Capacete", selEq?.capacete],
                         ] as const
                       ).map(([rotulo, valor]) => (
-                        <div key={rotulo} className="bg-white border border-emerald-100 rounded-lg py-1.5 text-center">
-                          <p className="text-[9px] font-bold text-slate-400">{rotulo}</p>
-                          <p className="text-xs font-extrabold text-slate-800">{valor || "—"}</p>
+                        <div key={rotulo} className="bg-white border border-emerald-100 rounded-xl py-2 text-center">
+                          <p className="text-[11px] font-semibold text-slate-500">{rotulo}</p>
+                          <p className="text-sm font-bold text-slate-900 mt-0.5">{valor || "—"}</p>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {linhaClara("Quantidade OS no Mês:", selCalc?.angelOs ?? selDraft?.angelOs ?? "—")}
                     {linhaClara("Parte das OS da franquia:", selShare !== null ? `${selShare.toFixed(1).replace(".", ",")}%` : "—", true)}
                     {linhaClara("Base Rebate Gerado Individual:", selOk ? brl(selCalc?.angelRebate ?? 0) : "—")}
@@ -1632,15 +1633,15 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                 </div>
 
                 {/* Coluna 2: composição dos % */}
-                <div className="bg-white border border-slate-200 rounded-3xl p-5 space-y-3">
-                  <p className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <Percent className="w-4 h-4 text-emerald-600" /> Composição dos % de Remuneração Conquistados
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-3.5 shadow-sm flex flex-col">
+                  <p className="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <Percent className="w-4 h-4 text-emerald-700" /> Composição dos % de Remuneração Conquistados
                   </p>
                   <div className="border-t border-slate-100" />
-                  {!selCalc && <p className="text-[11px] text-slate-500">Calculando...</p>}
+                  {!selCalc && <p className="text-sm text-slate-500">Calculando...</p>}
                   {selCalc && !selOk && (
-                    <p className="text-[11px] text-amber-700 flex items-start gap-1.5 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-                      <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                    <p className="text-xs font-medium text-amber-800 flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                      <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                       {STATUS_TEXT[selCalc.status] ?? "Faltam dados para calcular."}
                     </p>
                   )}
@@ -1653,100 +1654,100 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                         : []),
                     ] as ReadonlyArray<readonly [string, string, number, number, boolean | null]>
                   ).map(([rotulo, sinal, meta, vale, acertou]) => (
-                    <div key={rotulo} className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-3">
+                    <div key={rotulo} className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5">
                       <div>
-                        <p className="text-xs font-extrabold text-slate-800">
+                        <p className="text-sm font-bold text-slate-900">
                           {rotulo} (Meta {sinal} {metaStr(meta)})
                         </p>
-                        <p className="text-[10px] text-slate-500">Vale {pctStr(vale)}%</p>
+                        <p className="text-xs text-slate-500 mt-0.5">Vale {pctStr(vale)}%</p>
                       </div>
                       {pilula(selOk ? acertou : null, vale)}
                     </div>
                   ))}
-                  <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-3">
+                  <div className="flex items-center justify-between gap-3 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3.5">
                     <div>
-                      <p className="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
-                        <Award className="w-3.5 h-3.5" /> Bônus Camisa 10 (Credenciamento)
+                      <p className="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+                        <Award className="w-4 h-4" /> Bônus Camisa 10 (Credenciamento)
                       </p>
-                      <p className="text-[10px] text-amber-700">
+                      <p className="text-xs text-amber-800 mt-0.5">
                         {brl(settings.camisa10BonusAmount)} por indicação aprovada • {selC10.count} no mês
                       </p>
                     </div>
-                    <span className="font-mono text-xs font-bold text-amber-800">+ {brl(selC10.total)}</span>
+                    <span className="font-mono text-sm font-bold text-amber-900 whitespace-nowrap">+ {brl(selC10.total)}</span>
                   </div>
-                  <div className="flex items-center justify-between bg-emerald-500 rounded-2xl px-4 py-3.5 text-white">
-                    <span className="text-sm font-extrabold">Total % Conquistado:</span>
-                    <span className="font-mono text-base font-black">
+                  <div className="mt-auto flex items-center justify-between bg-[#00461E] rounded-2xl px-5 py-4 text-white">
+                    <span className="text-sm font-bold text-white">Total % Conquistado:</span>
+                    <span className="font-mono text-lg font-bold text-[#87FF4B]">
                       {pctStr(selOk ? selCalc?.variablePct ?? 0 : 0)}% / {pctStr(selMaxPct)}%
                     </span>
                   </div>
                 </div>
 
                 {/* Coluna 3: demonstrativo */}
-                <div className="relative overflow-hidden rounded-[28px] bg-[#003317] p-6 text-white space-y-3.5 shadow-[0_18px_44px_rgba(0,51,23,.18)]">
+                <div className="relative overflow-hidden rounded-[28px] bg-[#003317] p-6 text-white space-y-4 shadow-[0_18px_44px_rgba(0,51,23,.18)] flex flex-col">
                   <div className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
-                  <p className="relative text-sm font-extrabold text-[#87FF4B] flex items-center gap-2">
+                  <p className="relative text-base font-bold text-[#87FF4B] flex items-center gap-2">
                     <DollarSign className="w-4 h-4 text-[#87FF4B]" aria-hidden="true" /> Demonstrativo Financeiro do Angel
                   </p>
                   <div className="relative border-t border-white/15" />
                   {selOk ? (
-                    <div className="relative space-y-2">
+                    <div className="relative space-y-2.5">
                       {linhaResumo("Rebate total da franquia:", brl(selCalc?.rebateTotal ?? 0))}
                       {linhaResumo(`Rebate-bônus (menos ${selCalc?.deductionPct}%):`, brl(selCalc?.rebateBonus ?? 0))}
                       {linhaResumo("OS do Angel / OS da franquia:", `${selCalc?.angelOs} / ${selCalc?.franchiseOs}`)}
-                      <div className="border-t border-white/15 pt-2" />
+                      <div className="border-t border-white/15 pt-2.5" />
                     </div>
                   ) : (
-                    <p className="relative rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs text-[#E8F5E9]">
+                    <p className="relative rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm text-[#E8F5E9]">
                       Aguardando os dados do mês para calcular.
                     </p>
                   )}
-                  <div className="relative space-y-2">
+                  <div className="relative space-y-2.5">
                     {linhaResumo("Base de Rebate Individual:", brl(selOk ? selCalc?.angelRebate ?? 0 : 0))}
                     {linhaResumo("Percentual Aplicado:", `x ${pctStr(selOk ? selCalc?.variablePct ?? 0 : 0)}%`, "text-[#87FF4B]")}
                     {linhaResumo("Repasse Bruto Variável:", brl(selVariable))}
                     {linhaResumo("Adicional Camisa 10:", `+ ${brl(selC10.total)}`, "text-[#FFE08A]")}
                   </div>
-                  <div className="relative rounded-2xl border border-[#87FF4B]/30 bg-white/10 px-4 py-3.5 flex items-end justify-between gap-3">
-                    <span className="text-xs font-black uppercase tracking-wide text-[#C7E8C8]">VALOR A RECEBER:</span>
-                    <span className="font-mono text-2xl font-black text-[#87FF4B]">{brl(selVariable + selC10.total)}</span>
+                  <div className="relative mt-auto rounded-2xl border border-[#87FF4B]/30 bg-white/10 px-4 py-4 flex items-center justify-between gap-3">
+                    <span className="text-xs font-bold uppercase tracking-wide text-[#C7E8C8]">VALOR A RECEBER:</span>
+                    <span className="font-mono text-3xl font-bold text-[#87FF4B]">{brl(selVariable + selC10.total)}</span>
                   </div>
-                  <p className="relative text-[11px] text-[#B4D8B6]">Variável + Camisa 10. Salário fixo e ajudas são lançados abaixo.</p>
+                  <p className="relative text-xs text-[#B4D8B6]">Variável + Camisa 10. Salário fixo e ajudas são lançados abaixo.</p>
                 </div>
               </div>
 
               {/* Lançamento do mês */}
               {selDraft && (
-                <div className="bg-white border border-slate-200 rounded-3xl p-5 space-y-3">
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-sm">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <p className="text-sm font-extrabold text-slate-900">
+                    <p className="text-base font-bold text-slate-900">
                       Lançamento de {MESES[month - 1]}/{year} — {selAngel.name}
                     </p>
                     {selSaved ? (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Lançado</span>
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Lançado</span>
                     ) : (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Não lançado</span>
+                      <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Não lançado</span>
                     )}
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <label className="block">
-                      <span className="block text-[10px] font-bold text-slate-500 mb-1">OS do Angel no mês</span>
+                      <span className="block text-xs font-bold text-slate-600 mb-1.5">OS do Angel no mês</span>
                       <input inputMode="numeric" className={inputCls} value={selDraft.angelOs} onChange={(e) => setSel({ angelOs: e.target.value })} />
                     </label>
                     <div className="flex items-end">
                       <button
                         onClick={() => saveAngelOs(selAngel)}
-                        className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-extrabold"
+                        className="w-full min-h-10 flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-full text-sm font-bold transition-colors cursor-pointer"
                       >
-                        <Save className="w-3.5 h-3.5" /> Salvar OS
+                        <Save className="w-4 h-4" /> Salvar OS
                       </button>
                     </div>
                     <label className="block md:col-span-2">
-                      <span className="block text-[10px] font-bold text-slate-500 mb-1">Salário fixo (R$)</span>
+                      <span className="block text-xs font-bold text-slate-600 mb-1.5">Salário fixo (R$)</span>
                       <input inputMode="decimal" className={inputCls} placeholder="ex.: 1.500,00" value={selDraft.baseSalary} onChange={(e) => setSel({ baseSalary: e.target.value })} />
                     </label>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {(
                       [
                         ["maintenance", "Ajuda manutenção (R$)"],
@@ -1756,31 +1757,32 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                       ] as const
                     ).map(([key, label]) => (
                       <label key={key} className="block">
-                        <span className="block text-[10px] font-bold text-slate-500 mb-1">{label}</span>
+                        <span className="block text-xs font-bold text-slate-600 mb-1.5">{label}</span>
                         <input inputMode="decimal" className={inputCls} value={selDraft[key]} onChange={(e) => setSel({ [key]: e.target.value } as Partial<CompDraft>)} />
                       </label>
                     ))}
                   </div>
                   <label className="block">
-                    <span className="block text-[10px] font-bold text-slate-500 mb-1">Observações</span>
+                    <span className="block text-xs font-bold text-slate-600 mb-1.5">Observações</span>
                     <input className={inputCls} value={selDraft.notes} onChange={(e) => setSel({ notes: e.target.value })} />
                   </label>
                   {selCalc && !selOk && (
-                    <label className="flex items-center gap-2 text-[11px] text-slate-700">
+                    <label className="flex items-center gap-2.5 text-sm text-slate-700">
                       <input
                         type="checkbox"
+                        className="h-4 w-4 accent-emerald-700"
                         checked={!!confirmNoVar[selAngel.id]}
                         onChange={(e) => setConfirmNoVar((prev) => ({ ...prev, [selAngel.id]: e.target.checked }))}
                       />
                       Salvar mesmo assim, com variável de R$ 0,00 (o motivo fica registrado nas observações)
                     </label>
                   )}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                    <p className="text-[11px] text-slate-600">
-                      Salário: <b>{brl(toNum(selDraft.baseSalary))}</b> • Variável: <b>{brl(selVariable)}</b> • Ajudas:{" "}
-                      <b>{brl(toNum(selDraft.maintenance) + toNum(selDraft.food) + toNum(selDraft.fuel) + toNum(selDraft.lodging))}</b> •
-                      Camisa 10: <b>{brl(selC10.total)}</b> • Total estimado:{" "}
-                      <b className="text-emerald-700">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                    <p className="text-sm text-slate-600">
+                      Salário: <b className="text-slate-900">{brl(toNum(selDraft.baseSalary))}</b> • Variável: <b className="text-slate-900">{brl(selVariable)}</b> • Ajudas:{" "}
+                      <b className="text-slate-900">{brl(toNum(selDraft.maintenance) + toNum(selDraft.food) + toNum(selDraft.fuel) + toNum(selDraft.lodging))}</b> •
+                      Camisa 10: <b className="text-slate-900">{brl(selC10.total)}</b> • Total estimado:{" "}
+                      <b className="text-emerald-800">
                         {brl(
                           toNum(selDraft.baseSalary) + selVariable + toNum(selDraft.maintenance) + toNum(selDraft.food) +
                             toNum(selDraft.fuel) + toNum(selDraft.lodging) + selC10.total
@@ -1789,36 +1791,36 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                     </p>
                     <button
                       onClick={() => saveCompensation(selAngel)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-extrabold"
+                      className="min-h-10 flex items-center gap-2 px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white rounded-full text-sm font-bold transition-colors cursor-pointer"
                     >
-                      <Save className="w-3.5 h-3.5" /> Salvar lançamento
+                      <Save className="w-4 h-4" /> Salvar lançamento
                     </button>
                   </div>
                 </div>
               )}
 
               {/* Resumo do mês */}
-              <div className="bg-white border border-slate-200 rounded-3xl p-5">
-                <p className="text-sm font-extrabold text-slate-900">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+                <p className="text-base font-bold text-slate-900">
                   Resumo de {MESES[month - 1]}/{year}
                 </p>
-                <p className="text-[11px] text-slate-500 mb-3">
-                  Variável calculado: <b>{brl(totalVariavelMes)}</b> • {angelsComCalculoOk} de {greenAngels.length} Angels com dados completos.
+                <p className="text-sm text-slate-500 mt-0.5 mb-4">
+                  Variável calculado: <b className="text-slate-800">{brl(totalVariavelMes)}</b> • {angelsComCalculoOk} de {greenAngels.length} Angels com dados completos.
                   Clique numa linha para abrir o extrato.
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
+                  <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-left text-[10px] font-bold text-slate-400 border-b border-slate-100">
-                        <th className="py-2 pr-3">Angel</th>
-                        <th className="py-2 pr-3">Franquia</th>
-                        <th className="py-2 pr-3 text-right">OS</th>
-                        <th className="py-2 pr-3 text-right">%</th>
-                        <th className="py-2 pr-3 text-right">Variável</th>
-                        <th className="py-2">Situação</th>
+                      <tr className="text-left text-xs font-bold text-slate-500 border-b border-slate-200 bg-slate-50">
+                        <th className="py-3 px-3 rounded-tl-xl">Angel</th>
+                        <th className="py-3 px-3">Franquia</th>
+                        <th className="py-3 px-3 text-right">OS</th>
+                        <th className="py-3 px-3 text-right">%</th>
+                        <th className="py-3 px-3 text-right">Variável</th>
+                        <th className="py-3 px-3 rounded-tr-xl">Situação</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-slate-100">
                       {greenAngels.map((a) => {
                         const c = calcFor(a.id);
                         const ok = c?.status === "OK";
@@ -1826,25 +1828,25 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                           <tr
                             key={a.id}
                             onClick={() => setSelectedAngelId(a.id)}
-                            className={`cursor-pointer border-b border-slate-50 hover:bg-slate-50 ${a.id === selAngel.id ? "bg-emerald-50/60" : ""}`}
+                            className={`cursor-pointer transition-colors hover:bg-slate-50 ${a.id === selAngel.id ? "bg-emerald-50/70" : ""}`}
                           >
-                            <td className="py-2 pr-3 font-bold text-slate-800">{a.name}</td>
-                            <td className="py-2 pr-3 text-slate-500">
-                              <span className="inline-flex items-center gap-1.5">
-                                <FranchiseAvatar name={a.franchiseName} url={fotoDaFranquia(a.franchiseName)} size={20} />
+                            <td className="py-3.5 px-3 font-bold text-slate-900">{a.name}</td>
+                            <td className="py-3.5 px-3 text-slate-600">
+                              <span className="inline-flex items-center gap-2">
+                                <FranchiseAvatar name={a.franchiseName} url={fotoDaFranquia(a.franchiseName)} size={22} />
                                 {a.franchiseName}
                               </span>
                             </td>
-                            <td className="py-2 pr-3 text-right font-mono">{c?.angelOs ?? angelInds.find((x) => x.agentId === a.id)?.totalServiceOrders ?? "—"}</td>
-                            <td className="py-2 pr-3 text-right font-mono">{ok ? `${pctStr(c?.variablePct ?? 0)}%` : "—"}</td>
-                            <td className="py-2 pr-3 text-right font-mono font-bold">{ok ? brl(c?.variableAmount ?? 0) : "—"}</td>
-                            <td className="py-2">
+                            <td className="py-3.5 px-3 text-right font-mono tabular-nums">{c?.angelOs ?? angelInds.find((x) => x.agentId === a.id)?.totalServiceOrders ?? "—"}</td>
+                            <td className="py-3.5 px-3 text-right font-mono tabular-nums">{ok ? `${pctStr(c?.variablePct ?? 0)}%` : "—"}</td>
+                            <td className="py-3.5 px-3 text-right font-mono font-bold tabular-nums text-slate-900">{ok ? brl(c?.variableAmount ?? 0) : "—"}</td>
+                            <td className="py-3.5 px-3">
                               {records.some((r) => r.agentId === a.id) ? (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Lançado</span>
+                                <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap">Lançado</span>
                               ) : ok ? (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Pronto p/ lançar</span>
+                                <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap">Pronto p/ lançar</span>
                               ) : (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Falta dado</span>
+                                <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">Falta dado</span>
                               )}
                             </td>
                           </tr>
@@ -1862,23 +1864,23 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
       {/* ------------------------------------------------------- SIMULAÇÃO */}
       {tab === "SIMULACAO" && settings && ready && selAngel && simResult && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white border border-slate-200 rounded-3xl p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                <Calculator className="w-4 h-4 text-emerald-600" /> Simulação em Tempo Real
+          <div className="bg-white border border-slate-200 rounded-3xl p-6 space-y-4 shadow-sm">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <p className="text-base font-bold text-slate-900 flex items-center gap-2">
+                <Calculator className="w-4 h-4 text-emerald-700" /> Simulação em Tempo Real
               </p>
               <button
                 onClick={loadSimFromReal}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 border border-slate-200 hover:bg-slate-50 rounded-lg text-[11px] font-extrabold text-slate-700"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 border border-slate-200 hover:bg-slate-50 rounded-full text-xs font-bold text-slate-700 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Voltar aos valores reais
               </button>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-sm text-slate-500">
               Começa com os números reais de {selAngel.name} em {MESES[month - 1]}/{year}. Mude o que quiser para ver o
               efeito no variável. Nada aqui é salvo.
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               {(
                 [
                   ["rebate", "Rebate total da franquia (R$)"],
@@ -1890,35 +1892,35 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                 ] as const
               ).map(([key, label]) => (
                 <label key={key} className="block">
-                  <span className="block text-[10px] font-bold text-slate-500 mb-1">{label}</span>
+                  <span className="block text-xs font-bold text-slate-600 mb-1.5">{label}</span>
                   <input inputMode="decimal" className={inputCls} value={sim[key]} onChange={(e) => setSimField({ [key]: e.target.value } as Partial<SimDraft>)} />
                 </label>
               ))}
             </div>
-            <label className="flex items-center gap-2">
-              <input type="checkbox" checked={sim.reverse} onChange={(e) => setSimField({ reverse: e.target.checked })} />
-              <span className="text-xs font-bold text-slate-700">Faz logística reversa</span>
+            <label className="flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" className="h-4 w-4 accent-emerald-700" checked={sim.reverse} onChange={(e) => setSimField({ reverse: e.target.checked })} />
+              <span className="text-sm font-bold text-slate-800">Faz logística reversa</span>
             </label>
           </div>
 
-          <div className="relative overflow-hidden rounded-[28px] bg-[#003317] p-6 text-white space-y-3.5 shadow-[0_18px_44px_rgba(0,51,23,.18)]">
+          <div className="relative overflow-hidden rounded-[28px] bg-[#003317] p-6 text-white space-y-4 shadow-[0_18px_44px_rgba(0,51,23,.18)] flex flex-col">
             <div className="pointer-events-none absolute -right-12 -top-14 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
-            <p className="relative text-sm font-extrabold text-[#87FF4B] flex items-center gap-2">
+            <p className="relative text-base font-bold text-[#87FF4B] flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-[#87FF4B]" aria-hidden="true" /> Resultado da simulação
             </p>
             <div className="relative border-t border-white/15" />
             {simResult.problem ? (
-              <p className="relative rounded-2xl border border-[#FFE08A]/30 bg-white/10 px-3.5 py-2.5 text-xs text-[#FFE08A] flex items-start gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-[#FFE08A]" aria-hidden="true" /> {simResult.problem}
+              <p className="relative rounded-2xl border border-[#FFE08A]/30 bg-white/10 px-4 py-3 text-sm text-[#FFE08A] flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-[#FFE08A]" aria-hidden="true" /> {simResult.problem}
               </p>
             ) : (
-              <div className="relative space-y-2">
+              <div className="relative space-y-2.5">
                 {linhaResumo("Rebate-bônus (após desconto):", brl(simResult.rebateBonus))}
                 {linhaResumo(
                   `Parte do Angel (${simInput.angelOs} de ${simInput.franchiseOs} OS = ${(simResult.sharePct ?? 0).toFixed(1).replace(".", ",")}%):`,
                   brl(simResult.angelRebate)
                 )}
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#C7E8C8] pt-1">
+                <div className="flex flex-wrap items-center gap-2 text-sm text-[#C7E8C8] pt-1">
                   <span>Indicadores batidos:</span>
                   <Badge ok={simResult.hitStone} label="TMA Stone" />
                   <Badge ok={simResult.hitTon} label="TMA TON" />
@@ -1927,9 +1929,9 @@ export const PerformanceRemuneration: React.FC<PerformanceRemunerationProps> = (
                 {linhaResumo("Percentual aplicado:", `x ${pctStr(simResult.pct)}% (máx. ${pctStr(simResult.maxPct)}%)`, "text-[#87FF4B]")}
               </div>
             )}
-            <div className="relative rounded-2xl border border-[#87FF4B]/30 bg-white/10 px-4 py-3.5 flex items-end justify-between gap-3">
-              <span className="text-xs font-black uppercase tracking-wide text-[#C7E8C8]">VARIÁVEL SIMULADO:</span>
-              <span className="font-mono text-2xl font-black text-[#87FF4B]">{brl(simResult.amount)}</span>
+            <div className="relative mt-auto rounded-2xl border border-[#87FF4B]/30 bg-white/10 px-4 py-4 flex items-center justify-between gap-3">
+              <span className="text-xs font-bold uppercase tracking-wide text-[#C7E8C8]">VARIÁVEL SIMULADO:</span>
+              <span className="font-mono text-3xl font-bold text-[#87FF4B]">{brl(simResult.amount)}</span>
             </div>
           </div>
         </div>
